@@ -1,0 +1,6 @@
+interface:
+  display_name: "Decisions"
+  short_description: "Read, write, supersede and check decision records and the feature map"
+  default_prompt: "Use $decisions to find the decisions that govern this change."
+policy:
+  allow_implicit_invocation: true
