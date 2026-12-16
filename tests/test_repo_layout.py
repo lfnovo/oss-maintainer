@@ -6,7 +6,15 @@ import json
 import re
 from pathlib import Path
 
-USER_INVOKED_ONLY = {"init", "triage", "review-pr", "release", "process-discussions"}
+USER_INVOKED_ONLY = {
+    "init",
+    "triage",
+    "review-pr",
+    "release",
+    "process-discussions",
+    "design",
+    "develop",
+}
 
 
 def _frontmatter(path: Path) -> dict[str, str]:

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Design"
+  short_description: "Settle a needs-design issue and record the decisions it takes"
+  default_prompt: "Use $design to run a design session on a needs-design issue of this repository."
+policy:
+  allow_implicit_invocation: false
