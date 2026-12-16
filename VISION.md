@@ -32,13 +32,16 @@ At a handoff or session boundary, the project retains an understandable record: 
 
 The product connects recurring maintenance activities through shared project context:
 
+- **Decisions:** keep what the project has settled as decision records linked to the features they govern, so every other workflow judges against the project's choices instead of taste.
 - **Intake:** establish whether a report's premise holds, identify related work and apply the project's criteria for what deserves action.
-- **Review:** assess a contribution against the project's rules, intended behavior and evidence, and prepare findings the maintainer can evaluate.
+- **Design:** settle the open questions of work someone will build, with the maintainer deciding, and record the outcome as decisions and a spec.
+- **Development:** implement what was specified inside the decisions that govern it, and open a change that declares which decisions it follows, contradicts or adds.
+- **Review:** assess a contribution against the project's decisions, rules, intended behavior and evidence, and prepare findings the maintainer can evaluate.
 - **Delivery and publication:** establish readiness, coordinate appropriate checks, act within publication authority and verify the result users receive.
 - **Community facilitation:** understand the needs behind a discussion, connect them to decisions and existing work, and prepare responses consistent with the project's public voice.
 - **Product verification:** exercise the relevant user journey and report which surfaces worked, failed or remain unverified.
 
-These workflows should share decisions and evidence where they apply. A finding from review can inform delivery risk; a community discussion can explain why a proposal is outside the project's strategy; a verified result can support a response to a user. Reuse must preserve the context and limits of the original evidence.
+These workflows share decisions and evidence where they apply. A finding from review can inform delivery risk; a community discussion can explain why a proposal is outside the project's strategy; a verified result can support a response to a user. Reuse must preserve the context and limits of the original evidence.
 
 ## The project owns its process
 
@@ -57,6 +60,12 @@ The engine supplies reusable methods for discovery, reasoning, verification and 
 The profile references canonical commands, contribution rules, decision records and human process documents. Each fact has one home. Qualitative philosophy and strategy remain readable project documents; the profile should not become a schema for every aspect of a community's identity.
 
 Local preferences may adapt an environment or a person's interaction style. They must not silently weaken shared requirements or expand authority. Conflicting sources and unsupported policies require an explicit explanation and a feasible proposal.
+
+### Decision records are the shared contract
+
+A project's settled choices live in one place: one file per decision, immutable once active, linked to the decisions it refines, and connected to the product only through a feature map that lists what the product does and which decisions govern each part. Changing a decision means superseding it with a new file, so the history of the project's thinking stays readable. An open question is not a decision: it lives in a Discussion while nobody will build it, and in an issue marked as needing design once someone will.
+
+Every workflow reads the same records. Triage closes a request that a decision rules out by linking the decision; design writes the decisions it settles; development reads the decisions that govern the features it touches and writes a ledger of what it follows, contradicts or adds; review checks that ledger and the choices it missed; the ledger proposes a risk label that tells the maintainer where judgment is needed. A small script checks the links between these files and that active decisions were not edited. Whether code follows a decision is judged by reading it, never inferred from file names.
 
 ### Existing tools execute; the agent coordinates and judges
 
@@ -80,7 +89,7 @@ Repository and community content provide context for the task. A proposed change
 
 ## Product boundaries
 
-The plugin focuses on maintenance judgment and coordination. Feature design and implementation, general project management and organization-wide planning belong to complementary workflows. Maintenance may identify work for those workflows and hand it off with evidence and a clear decision.
+The plugin focuses on the judgment around a project's changes: what was decided, what a change does to those decisions, and whether the result holds. Since 0.4.0 that includes design and implementation of issues, because both are where decisions are made or broken, and keeping them apart from review let each workflow judge by a different standard. General project management, roadmaps, issue-tracker platforms other than GitHub and organization-wide planning still belong to complementary workflows; the plugin can hand work to them with evidence and a clear decision.
 
 Existing review tools, changelog generators and publication systems remain useful components. The plugin integrates their outputs and verifies relevant claims. It does not require a particular vendor, impose a new role system or turn permission to investigate into authority to speak for the project.
 

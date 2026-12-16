@@ -16,6 +16,9 @@ awaiting_demand = "awaiting-demand"
 ready = "ready"
 released = "released"
 bug = "bug"
+low_risk = "low-risk"
+needs_judgment = "needs-judgment"
+breaks_decision = "breaks-decision"
 
 [triage]
 preset = "maturity-ladder"

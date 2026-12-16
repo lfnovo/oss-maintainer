@@ -76,6 +76,7 @@ skill. `scripts/validate_profile.py` enforces it; this file explains it.
 | `[artifacts.pypi].identity` | str | | `sha256` | of the wheel and sdist |
 | `[artifacts.npm].package` | str | release if `npm-package` | | placeholder archetype in v1 |
 | `[labels].needs_triage` … `[labels].bug` | str | triage, release | same names as the keys | canonical → real label names; existence checked live |
+| `[labels].low_risk`, `[labels].needs_judgment`, `[labels].breaks_decision` | str | review-pr, open-pr (optional) | `low-risk`, `needs-judgment`, `breaks-decision` | the risk labels the decision ledger implies |
 | `[triage].preset` | enum | triage | `maturity-ladder` | `maturity-ladder`, `custom`; custom requires rules and explicit assignable states |
 | `[triage].assignable` | list | triage | `["close", "needs-design", "ready"]` | subset of the preset states plus `extra_states` |
 | `[triage].extra_states` | table | triage | `{}` | name → meaning, for states the preset lacks |
@@ -84,6 +85,8 @@ skill. `scripts/validate_profile.py` enforces it; this file explains it.
 | `[review].batch_approval` | enum | review-pr (optional) | `one-at-a-time` | `one-at-a-time`, `allowed`; every proposal and text must be visible |
 | `[review].docs` | paths | review-pr (optional) | found by function | each exists |
 | `[review].reviewers` | list | review-pr (optional) | `[]` | AI reviewers whose findings are read as hypotheses |
+| `[decisions].dir` | path | review-pr, triage, design, develop (optional) | `decisions` | exists when set; the decision records |
+| `[decisions].features` | path | same (optional) | `features.json` | exists when set; the feature map |
 | `[discussions].batch_approval` | enum | process-discussions (optional) | legacy triage setting, then `one-at-a-time` | `one-at-a-time`, `allowed` |
 | `[discussions].categories` | table | process-discussions | | name → GraphQL id, non-empty; absent table means the capability does not apply |
 | `[discussions].regenerate` | str | process-discussions (optional) | | command that lists category ids again |
@@ -143,5 +146,5 @@ of every run and stored in the run record.
 | `.maintainer/release/runbook.md` | the release sequence and policy; commands stay referenced from the profile | release |
 | `.maintainer/release/test-matrix.md` | the recurring risks, seed of each release's coverage table | release |
 | `.maintainer/smoke/journey.md` | the product journey the smoke skill executes | smoke-e2e |
-| `.maintainer/decisions.md` | append-only log of release and Discussions decisions (optional) | release, process-discussions |
+| `.maintainer/maintenance-log.md` | append-only log of maintenance decisions: release, labels, gates, Discussions policy (optional; older profiles call it `decisions.md`) | release, process-discussions |
 | `.maintainer/state/` | gitignored run records and reports | every skill, on resumption |

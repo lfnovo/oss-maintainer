@@ -49,6 +49,7 @@ KNOWN_TABLES = {
     "labels",
     "triage",
     "review",
+    "decisions",
     "discussions",
     "smoke",
     "comms",
@@ -280,7 +281,7 @@ def validate_shared(profile: dict, cap: dict, root: Path, name: str) -> None:
     if name in {"init", "triage", "review-pr", "release", "process-discussions"}:
         contributing = table_at(profile, "contributing", cap)
         check_field(cap, contributing, "contributing.conventions", "path", False, root)
-    if name in {"init", "triage", "release", "process-discussions"}:
+    if name in {"init", "triage", "review-pr", "release", "process-discussions"}:
         labels = table_at(profile, "labels", cap)
         for key in labels:
             check_field(cap, labels, f"labels.{key}", "str", True, root)
@@ -507,6 +508,9 @@ def validate_review(profile: dict, report: Report, root: Path) -> None:
         )
     if "reviewers" in review:
         check_field(cap, review, "review.reviewers", "list", False, root)
+    decisions = table_at(profile, "decisions", cap)
+    for field in ("dir", "features"):
+        check_field(cap, decisions, f"decisions.{field}", "path", False, root)
 
 
 def validate_discussions(profile: dict, report: Report, root: Path) -> None:

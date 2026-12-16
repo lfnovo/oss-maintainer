@@ -9,8 +9,56 @@
     "skills": "plugins/oss-maintainer/skills",
     "index": ".agent-smith/index.json"
   },
-  "lastUpdated": "2026-09-06T18:44:09Z",
+  "lastUpdated": "2026-12-16T20:21:57Z",
   "components": [
+    {
+      "id": "skill:decisions",
+      "type": "skill",
+      "name": "decisions",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/decisions/SKILL.md",
+      "description": "Read, write, supersede and check a repository's decision records (decisions/D-NNN-slug.md) and its feature map (features.json), and say which decisions a change follows, contradicts or adds. Use when a change touches a design choice, when writing or replacing a decision, when adopting decision records in a repository, or when auditing whether the code still follows them."
+    },
+    {
+      "id": "script:decisions",
+      "type": "script",
+      "name": "decisions",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/decisions/scripts/decisions.py",
+      "description": "Bundled with the decisions skill."
+    },
+    {
+      "id": "skill:design",
+      "type": "skill",
+      "name": "design",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/design/SKILL.md",
+      "description": "Settle the open design questions of an issue labelled needs-design (or needs-vision) with the maintainer, record what was decided as decision records and in the feature map, and rewrite the issue as a spec ready to build. Use when the maintainer asks for a design session or wants to unblock a needs-design issue."
+    },
+    {
+      "id": "policy:design:user-invoked",
+      "type": "policy",
+      "name": "design user-invoked only",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/design/SKILL.md",
+      "description": "The skill runs only on explicit user invocation, never by model auto-selection."
+    },
+    {
+      "id": "skill:develop",
+      "type": "skill",
+      "name": "develop",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/develop/SKILL.md",
+      "description": "Implement an issue that is ready to build, honouring the decisions that govern the features it touches, review the diff against them, and hand over to open-pr with the decision ledger filled. Use when the maintainer asks to develop, implement or deliver an issue."
+    },
+    {
+      "id": "policy:develop:user-invoked",
+      "type": "policy",
+      "name": "develop user-invoked only",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/develop/SKILL.md",
+      "description": "The skill runs only on explicit user invocation, never by model auto-selection."
+    },
     {
       "id": "skill:init",
       "type": "skill",
@@ -50,6 +98,14 @@
       "plugin": "oss-maintainer",
       "canonicalPath": "plugins/oss-maintainer/skills/init/scripts/validate_profile.py",
       "description": "Bundled with the init skill."
+    },
+    {
+      "id": "skill:open-pr",
+      "type": "skill",
+      "name": "open-pr",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/open-pr/SKILL.md",
+      "description": "Open a pull request end to end, auditing the staged diff for secrets and personal data, committing with a conventional message, writing a description with the decision ledger and the risk label, then following CI and the reviewers' actual findings. Use when asked to open, create or submit a pull request."
     },
     {
       "id": "skill:plugin-feedback",
@@ -158,6 +214,78 @@
   ],
   "adapters": [
     {
+      "componentId": "skill:decisions",
+      "harness": "claude",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/decisions/SKILL.md"
+    },
+    {
+      "componentId": "skill:decisions",
+      "harness": "codex",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/decisions/SKILL.md"
+    },
+    {
+      "componentId": "script:decisions",
+      "harness": "claude",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/decisions/scripts/decisions.py"
+    },
+    {
+      "componentId": "script:decisions",
+      "harness": "codex",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/decisions/scripts/decisions.py"
+    },
+    {
+      "componentId": "skill:design",
+      "harness": "claude",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/design/SKILL.md"
+    },
+    {
+      "componentId": "skill:design",
+      "harness": "codex",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/design/SKILL.md"
+    },
+    {
+      "componentId": "policy:design:user-invoked",
+      "harness": "claude",
+      "status": "native",
+      "path": "plugins/oss-maintainer/skills/design/SKILL.md"
+    },
+    {
+      "componentId": "policy:design:user-invoked",
+      "harness": "codex",
+      "status": "native",
+      "path": "plugins/oss-maintainer/skills/design/agents/openai.yaml"
+    },
+    {
+      "componentId": "skill:develop",
+      "harness": "claude",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/develop/SKILL.md"
+    },
+    {
+      "componentId": "skill:develop",
+      "harness": "codex",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/develop/SKILL.md"
+    },
+    {
+      "componentId": "policy:develop:user-invoked",
+      "harness": "claude",
+      "status": "native",
+      "path": "plugins/oss-maintainer/skills/develop/SKILL.md"
+    },
+    {
+      "componentId": "policy:develop:user-invoked",
+      "harness": "codex",
+      "status": "native",
+      "path": "plugins/oss-maintainer/skills/develop/agents/openai.yaml"
+    },
+    {
       "componentId": "skill:init",
       "harness": "claude",
       "status": "shared",
@@ -216,6 +344,18 @@
       "harness": "codex",
       "status": "shared",
       "path": "plugins/oss-maintainer/skills/init/scripts/validate_profile.py"
+    },
+    {
+      "componentId": "skill:open-pr",
+      "harness": "claude",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/open-pr/SKILL.md"
+    },
+    {
+      "componentId": "skill:open-pr",
+      "harness": "codex",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/open-pr/SKILL.md"
     },
     {
       "componentId": "skill:plugin-feedback",

@@ -78,7 +78,18 @@ Draft the companion files the selected capabilities need, from `templates/`:
 | release | `release/runbook.md` (sequence and policy) and `release/test-matrix.md` (recurring risks), seeded from the release document and the Makefile |
 | smoke-e2e | `smoke/journey.md` (applications only) |
 | process-discussions | the `[discussions]` table; omit it entirely when the repository has no Discussions |
-| optional | `decisions.md`, only when the maintainer asks for a decision log |
+| decision records | `decisions/README.md` and `features.json` from `templates/decisions/`, when the repository has no `decisions/` (see below) |
+| optional | `maintenance-log.md`, only when the maintainer asks for a log of maintenance decisions |
+
+**Decision records.** Detect `decisions/` and `features.json` (or the paths a `[decisions]`
+table names). When they exist, run `check` from the `decisions` skill's
+`scripts/decisions.py` and add its result to the readiness report; add `[decisions]` to the
+profile only when the paths differ from the defaults. When they do not exist, propose creating
+the folder with its README and a draft feature map, and offer the adoption flow of the
+`decisions` skill (`references/adoption.md`) to draft the first records as a separate step.
+Propose the risk labels (`low-risk`, `needs-judgment`, `breaks-decision`) in `[labels]` with
+the others. An older profile with `.maintainer/decisions.md` keeps it; it is read as the
+maintenance log, and renaming it is offered, never done silently.
 
 Each fact has one home. Commands stay in `AGENTS.md` or the `Makefile` and are referenced by
 target name; the profile holds fields; the runbook holds the release sequence and the
@@ -132,8 +143,9 @@ Re-running this skill is always safe: it reads, proposes, and writes only what w
 
 - Never invent commands, identifiers or URLs; unknown stays `TODO`.
 - Never copy a command body out of `AGENTS.md` or the `Makefile`; reference the target.
-- In scaffold/check/upgrade, write only `.maintainer/`, `AGENTS.md`, `.gitignore` and
-  `.gitattributes` within the authorized proposal. The explicit migration mode may also update
+- In scaffold/check/upgrade, write only `.maintainer/`, `AGENTS.md`, `.gitignore`,
+  `.gitattributes`, and the scaffold of `decisions/README.md` and `features.json` within the
+  authorized proposal. Decision records themselves are drafted by the `decisions` skill. The explicit migration mode may also update
   root/nested `CLAUDE.md`, sibling `AGENTS.md` and references listed in its reviewed plan.
 - Never store tokens or secrets in the profile; private identifiers go to
   `.maintainer/profile.local.toml`, which is gitignored and limited to preference fields.

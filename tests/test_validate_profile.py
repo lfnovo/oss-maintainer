@@ -481,3 +481,18 @@ def test_custom_triage_requires_executable_policy_and_independent_batch_choices(
     for validate in [vp.validate_triage, vp.validate_review, vp.validate_discussions]:
         validate(profile, report, tmp_path)
     assert all(not cap["missing"] for cap in report.capabilities.values())
+
+
+def test_decisions_table_is_known_and_paths_are_checked(scratch: Path):
+    profile = scratch / ".maintainer" / "profile.toml"
+    profile.write_text(
+        profile.read_text() + '\n[decisions]\ndir = "records/decisions"\nfeatures = "features.json"\n'
+    )
+    report, _, _ = vp.validate(scratch, ["review-pr"])
+    assert not any("[decisions]" in w for w in report.warnings)
+    missing = report.capabilities["review-pr"]["missing"]
+    assert "decisions.dir: path does not exist (records/decisions)" in missing
+    (scratch / "records" / "decisions").mkdir(parents=True)
+    (scratch / "features.json").write_text("{}")
+    report, _, _ = vp.validate(scratch, ["review-pr"])
+    assert not any(m.startswith("decisions.") for m in report.capabilities["review-pr"]["missing"])

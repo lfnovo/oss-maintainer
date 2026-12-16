@@ -4,7 +4,7 @@
 
 These principles guide product and implementation decisions. [VISION.md](VISION.md) describes the product's purpose, intended experience and architectural direction; the [README](README.md) describes available capabilities and usage.
 
-## Five principles
+## Six principles
 
 ### 1. The process belongs to the project
 
@@ -26,12 +26,16 @@ Decisions, criteria, procedures and useful learnings should survive a conversati
 
 Maintainer time and attention are scarce. Investigation, tests, review and coordination should be proportional to the affected users, surfaces, uncertainty and cost of failure. The plugin starts with the relevant scope, broadens when shared dependencies or evidence justify it, and turns testing recommendations into executable plans. Adoption should be useful with a small amount of configuration and grow with the project's needs. Every additional step should help resolve a decision, verify an obligation or reduce future maintenance work. Ceremony is judged by its total cost, not one safeguard at a time: when an experienced maintainer feels they are working for the plugin instead of with it, the plugin is wrong, even if every individual step has a justification. Publication is the one gate that always asks; everything about how work is recorded, approved and organized is a recommendation the project can replace.
 
+### 6. Judgment is spent on what is new
+
+When agents write much of the code, the scarce resource is no longer typing but the judgment of people who understand what the project should be. Code records what the project is; decision records say what it should be and why. Settled choices are written down as rules a reviewer can check, linked to the features they govern, and every change declares which decisions it follows, contradicts or adds. Review then concentrates on the new choices instead of re-arguing old ones, a contradiction is declared instead of discovered, and an agent that meets an open design question stops and asks instead of settling it inside an implementation. Understanding comes before throughput: a contributor, human or agent, reads the decisions that govern a feature before changing it. The agent drafts decisions; people accept them. Deterministic checks cover only the links between files the team writes; whether the code follows a decision stays a judgment, made by reading.
+
 ## What we require, recommend and leave to the repository
 
 | Layer | Product position | Examples |
 |---|---|---|
 | **Required guarantees** | The plugin must preserve truth, authority, provenance and clear delivery outcomes in every workflow. | Never claim an unrun check passed; expand an authorization silently; apply evidence to an artifact it did not verify; or call an incomplete delivery complete. Confirm public effects in the system where they occur. |
-| **Recommended practices** | Offer explainable defaults that a maintainer can adopt or replace with a practice that preserves the guarantees. Missing policy does not make a default mandatory. | Reviewable changes, tests proportional to risk, artifact verification, identifiable publication, useful release notes and recorded decisions. |
+| **Recommended practices** | Offer explainable defaults that a maintainer can adopt or replace with a practice that preserves the guarantees. Missing policy does not make a default mandatory. | Reviewable changes, tests proportional to risk, artifact verification, identifiable publication, useful release notes, decision records with a ledger on every change, and risk labels that route the maintainer's attention. |
 | **Repository policies** | The project defines its commitments and how work is governed. The plugin follows the agreed policy and reports unsupported choices explicitly. | Required checks, approvers, review tools, PRs versus direct commits, release cadence, versioning and compatibility, supported platforms, test budget, issue closure and public tone. |
 
 A solo maintainer using direct commits and manual publication and a larger community using protected branches, independent review and staged releases are both valid product design cases. Both need an authorized action, evidence appropriate to their commitments and confirmation of the result. The plugin should support different workflows through explicit agreements that preserve these guarantees.
