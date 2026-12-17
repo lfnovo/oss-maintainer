@@ -52,3 +52,9 @@ record commands; `release-partial-publish` keeps its schema-1 seed on purpose as
 legacy-read scenario. The acceptance the issue asks for, a normal release and a release with
 one late documentation change conducted with the simplified guidance, happens on the next real
 release of a downstream repository and is recorded there.
+
+## 0.4.0 validation
+
+See [parity/0.4.0.md](parity/0.4.0.md): deterministic coverage of `decisions.py` and a check
+on a real repository. The new skills have no eval cases yet; their behavioral validation is
+listed there as not run.
