@@ -5,6 +5,49 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+The plugin now covers the whole life of a change around one idea: the code says what the
+project is, decision records say what it should be. Design, development and opening PRs move
+in from the Supernova plugins, generalized, so every workflow judges against the same
+decisions.
+
+### Added
+- `decisions` skill: the decision-record format (one immutable file per decision, links
+  back only, `active`/`superseded`), the feature map (`features.json`, the only place
+  decisions and features are linked), the three destinations of a design choice (decision
+  file, Discussion, `needs-design` issue), the PR ledger (follows / contradicts / new) and the
+  risk labels, plus adoption and audit flows.
+- `decisions.py` (standard library): `check` validates format, links, the feature map and,
+  with `--base`, that no active decision was edited or removed; `index` generates
+  `decisions/INDEX.md`; `impact` walks from a decision to the features it governs or from a
+  feature to every decision that applies to it.
+- `design` skill: settles a `needs-design` issue with the maintainer and records the outcome
+  as decision records and a spec.
+- `develop` skill: implements a ready issue inside the decisions that govern it, stops at a
+  choice nobody made, and hands over to `open-pr` with the ledger.
+- `open-pr` skill: audits the staged diff for secrets and personal data, commits, opens the PR
+  with the ledger and the risk label, follows the review; attribution follows
+  `[comms].agent_attribution`.
+- Profile: `[decisions].dir` and `[decisions].features`; `[labels].low_risk`,
+  `[labels].needs_judgment` and `[labels].breaks_decision`.
+
+### Changed
+- `review-pr` checks the PR's decision ledger, answers the three questions (does each
+  "follows" hold, what does it contradict without saying, what choice does no decision
+  cover), verifies that cited decisions exist and runs `decisions.py check --base` on changes
+  to the records; a recurring finding becomes a candidate decision.
+- `triage` checks requests against the active decisions, closes what a decision rules out by
+  linking it, and keeps open questions with no implementer out of `needs-design`.
+- `process-discussions` answers needs that a decision already settles, and a thread that
+  settles a choice ends as a decision record in the implementing PR.
+- `init` detects `decisions/` and `features.json`, offers to scaffold them, and proposes the
+  risk labels.
+- The optional `.maintainer/decisions.md` template is now `maintenance-log.md`, so the log of
+  maintenance choices does not collide with the decision records; existing files keep working.
+- `VISION.md` widens the product boundary to design and implementation; `PRINCIPLES.md` adds
+  a sixth principle, "Judgment is spent on what is new"; the README explains the philosophy.
+
 ## [0.3.0] - 2026-09-06
 
 Simplifies the release and setup protocol after the first real release run with the plugin

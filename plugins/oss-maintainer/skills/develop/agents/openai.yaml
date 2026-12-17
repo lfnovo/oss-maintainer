@@ -1,0 +1,6 @@
+interface:
+  display_name: "Develop"
+  short_description: "Implement a ready issue inside the decisions that govern it"
+  default_prompt: "Use $develop to implement a ready issue of this repository."
+policy:
+  allow_implicit_invocation: false

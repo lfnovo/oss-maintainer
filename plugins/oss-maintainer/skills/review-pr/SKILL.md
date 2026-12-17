@@ -36,7 +36,10 @@ file name:
 
 - the documents for agents, which fix the canonical validator, the traps and the conventions
   (`AGENTS.md`, `CLAUDE.md`, editor rule files);
-- architecture and vision documents, and the decisions captured in them;
+- the decision records (`decisions/` and `features.json`, or where `[decisions]` points):
+  the decisions that govern the features the diff touches, through `scripts/decisions.py
+  impact <feature-id>` of the `decisions` skill, inherited ones included;
+- architecture and vision documents;
 - the contribution and testing guides;
 - `[review].docs` when the profile lists more.
 
@@ -68,8 +71,16 @@ harness supports them, then consolidate; never skip files silently, and say what
   regressions.
 - **Adherence to the issue**: does the diff deliver the acceptance criteria? Does it do more
   than asked (scope creep)?
-- **Architectural consistency**: does it respect the principles in the architecture documents
-  and the traps in the agent documents?
+- **Decisions**: check the PR's decision ledger, then answer the three questions of
+  `decisions/references/pr-ledger.md`: does each "follows" hold; does the diff contradict a
+  decision it did not declare; is there a choice no decision covers. Every id the PR cites
+  must exist (`decisions.py impact <ids>` exits 1 on an unknown one). When the PR touches
+  `decisions/` or `features.json`, run `decisions.py check --base <base branch>`: an edited
+  active decision or a broken link is a P0. An undeclared contradiction is a P0; an
+  undeclared new choice is at least a P1 until the maintainer decides it. Without decision
+  records, judge against the principles in the architecture documents instead.
+- **Architectural consistency**: does it respect the traps in the agent documents and the
+  module boundaries?
 - **Consistency with siblings**: does the new code match what the two or three closest
   existing implementations do?
 - **Tests**: every new behaviour tested in the affected components; no real API calls in unit
@@ -86,6 +97,8 @@ One block per PR:
 
 **Recommended verdict: <approve | request changes | comment>**
 **CI:** <green | red | pending> · **AI reviews:** <verdicts and findings | none>
+**Decisions:** follows <ids, held or not> · contradicts <ids | none> · new <choices | none>
+**Risk label:** <low-risk | needs-judgment | breaks-decision> (<proposed | already set, agree | disagree>)
 
 **Findings:**
 - [P0] <file:line — the problem and why>
@@ -100,9 +113,12 @@ One block per PR:
 - **P2** nice to have, style, polish.
 
 A finding without an anchor (a project document, a sibling pattern, a demonstrable bug) is at
-most P2. No findings: say so explicitly and recommend approve. Findings that recur across PRs
-are flagged as candidates for a principle in the architecture document or a rule for the
-project's reviewers.
+most P2; a decision record is an anchor. No findings: say so explicitly and recommend
+approve. A finding that recurs across PRs is a candidate decision: propose a draft in the
+`decisions` format for the maintainer, never a rule the reviewer invented.
+
+The risk label follows the ledger (`decisions/references/pr-ledger.md`), with the real names
+from `[labels].low_risk`, `[labels].needs_judgment` and `[labels].breaks_decision`.
 
 **Wait for the maintainer's decision. Nothing is written to the PR without it.** When no
 decision can be obtained in this session (a non-interactive run), the report is the result.
@@ -113,6 +129,8 @@ As the maintainer instructs (`references/github-recipes.md`):
 
 - **Post the review**: approve, request changes or comment, with findings referencing file
   and line.
+- **Apply the risk label** the maintainer agreed on; never create a missing label without
+  asking.
 - **Fix on the PR branch**, only on explicit request: check out the branch, fix, run the
   project's validator, push as a new commit (never force-push), reply in the thread.
 - **Answer a wrong AI finding** with the rule it missed; when the reviewer keeps memory, that

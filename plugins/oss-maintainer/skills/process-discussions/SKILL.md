@@ -79,7 +79,10 @@ Present the map; agree on the order (default: chronological within the newest co
    `[upstreams]`. The reply says what was *verified*, separately from opinion. This step
    regularly finds real bugs.
 5. **Check alignment** against the public anchors: decision records and vision documents are
-   citable and load-bearing.
+   citable and load-bearing. When the repository keeps decision records (the `decisions`
+   skill), find the ones that govern the features each need touches
+   (`scripts/decisions.py impact <feature-id>`); a need an active decision already answers is
+   answered by linking it, unless `never_cite` or the maintainer keeps the records private.
 
 ## Phase 2 — Outcome
 
@@ -89,6 +92,12 @@ because the idea became clear; verified bugs and small items the maintainer will
 the exceptions) and the close policy. Route needs to their homes: canonical threads, upstream
 issues, decision records. When the answer is no, say it in the first paragraph with the
 reasons.
+
+A Discussion is where an open design question lives while nobody is building it. When a
+thread settles a choice, the choice becomes a decision record in the PR that implements it (or
+in a small PR of its own), never only a comment; the graduated Issue says which decision the
+implementation must add or follow. When a thread asks to change an active decision, the
+outcome is a proposal to supersede it, which the maintainer takes or declines.
 
 Graduation, when it applies: the Issue carries context with the Discussion origin link,
 expected outcome, out of scope, acceptance criteria and references, and the project's `[labels].ready` label (plus `[labels].bug` when applicable). A fix that lives in a library goes upstream first, then the

@@ -6,7 +6,8 @@ need and cannot derive. It is not a list of people; see `MAINTAINERS` or `GOVERN
 
 Each fact has one home: executable commands live in the `Makefile` or `AGENTS.md` and are
 referenced, never copied; `profile.toml` holds the fields the plugin reads; `release/runbook.md`
-holds the release sequence and policy; `gotchas.md` holds the lessons. Other files link to
+holds the release sequence and policy; `gotchas.md` holds the lessons. How the product should
+behave is not here: it lives in the decision records (`decisions/` and `features.json`). Other files link to
 those instead of repeating them.
 
 | File | Purpose |
@@ -18,6 +19,6 @@ those instead of repeating them.
 | `release/runbook.md` | the release sequence and policy |
 | `release/test-matrix.md` | the recurring risks, seed of each release's coverage table |
 | `smoke/journey.md` | the product journey the smoke test executes (applications only) |
-| `decisions.md` | append-only log of decisions (optional) |
+| `maintenance-log.md` | append-only log of maintenance decisions: release, labels, gates (optional) |
 | `profile.local.toml` | gitignored local preferences |
 | `state/` | gitignored run records and reports |

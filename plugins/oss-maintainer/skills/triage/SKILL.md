@@ -68,12 +68,22 @@ Before judging, verify the issue's claims:
 - Does the referenced external API or library behave as described? Check the documentation
   when the claim is doubtful or when the verdict will be `ready`.
 - Is another open issue covering the same ground?
+- Does an active decision already answer it? When the repository keeps decision records
+  (the `decisions` skill), find the decisions that govern the features the issue touches
+  (`scripts/decisions.py impact <feature-id>`). A request a decision rules out is closed with
+  a link to that decision; a request a decision already settles needs no design.
 
 ### Classify
 
 Choose an outcome among `[triage].assignable` using the criteria of the state policy
-(`references/ladder-preset.md` for the preset). Vision fit is judged against the documents the
-repository's rules name, never against taste. When it is impossible to tell whether something
+(`references/ladder-preset.md` for the preset). Vision fit is judged against the decision
+records and the documents the repository's rules name, never against taste.
+
+A design question goes where its state says (the `decisions` skill, "Three destinations"):
+already decided means no design is needed, so the issue is `ready` or closed against the
+decision; open and nobody will build it yet means it belongs in a Discussion, not in
+`needs-design`; someone will build it but the design is unsettled means `needs-design`.
+`needs-design` measures readiness to build; it is not where the conversation happens. When it is impossible to tell whether something
 is already implemented, never close: fall to the state the policy names for "needs work" and
 say why.
 
@@ -126,6 +136,8 @@ When the maintainer wants a thin issue promoted straight to `ready`:
 - Related issues (same root concern, same surface) are pointed out for the maintainer to
   decide on consolidation; never consolidated silently.
 - Do not remove or add labels beyond the pipeline states.
+- Do not cite decision ids in public text when the profile or the maintainer says the records
+  are not published yet.
 - A verdict without evidence is an opinion; say so.
 - Record the session summary (issues handled, outcomes, what was assumed) in
   `.maintainer/state/runs/` when a profile exists.

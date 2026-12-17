@@ -1,7 +1,7 @@
 {
   "name": "oss-maintainer",
   "version": "0.3.0",
-  "description": "Maintenance workflows for open-source maintainers: issue triage, PR review, release orchestration behind human gates, Discussions facilitation and a smoke gate, driven by a per-repository .maintainer/ profile.",
+  "description": "Maintenance workflows for open-source maintainers around decision records: triage, design, development, PRs with a decision ledger, review, release behind human gates, Discussions facilitation and a smoke gate, driven by a per-repository .maintainer/ profile.",
   "author": {
     "name": "Luis Novo"
   },
@@ -14,6 +14,7 @@
     "triage",
     "code-review",
     "discussions",
-    "smoke-test"
+    "smoke-test",
+    "decision-records"
   ]
 }

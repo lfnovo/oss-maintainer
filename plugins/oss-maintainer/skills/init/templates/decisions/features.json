@@ -1,0 +1,14 @@
+{
+  "version": 0,
+  "status": "draft",
+  "root": {
+    "id": "TODO-product",
+    "name": "TODO",
+    "purpose": "TODO: what the product is for, from the user's side.",
+    "governed_by": [],
+    "paths": [],
+    "docs": []
+  },
+  "features": [],
+  "edges": []
+}

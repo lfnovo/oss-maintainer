@@ -29,14 +29,16 @@ Assignable by triage, by default: close, `needs-design`, `ready`. Downstream sta
 - speculative, with no concrete user request; close with an open door ("reopen if you need it
   and we will prioritise");
 - superseded by a newer, broader or better specified issue;
-- duplicate (link the canonical issue).
+- duplicate (link the canonical issue);
+- ruled out by an active decision (link the decision; the door stays open through a
+  Discussion that proposes superseding it).
 
 **`ready`** when all of:
 
 - a clear problem statement;
 - implementation pointers (reference files, patterns to follow);
 - acceptance criteria, explicit or obvious from context;
-- every architectural decision resolved;
+- every architectural decision resolved, by an active decision record or in the issue;
 - for new components or integrations: external interface, identifiers, authentication and
   contract formats specified.
 
@@ -47,6 +49,9 @@ Assignable by triage, by default: close, `needs-design`, `ready`. Downstream sta
 - competing implementation approaches without a decision;
 - unresolved cross-component consistency questions;
 - vague references to external capabilities without concrete detail.
+
+Only when someone is going to build it. An open question with no implementer belongs in a
+Discussion: propose moving it there instead of parking it in `needs-design`.
 
 When it cannot be told whether the feature exists: never close; assign `needs-design` and say
 what could not be determined.

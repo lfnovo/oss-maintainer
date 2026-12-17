@@ -1,0 +1,244 @@
+"""Deterministic tests for skills/decisions/scripts/decisions.py."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from tests.conftest import PLUGIN
+
+SCRIPT = PLUGIN / "skills" / "decisions" / "scripts" / "decisions.py"
+
+
+def decision(
+    number: int,
+    slug: str,
+    title: str,
+    *,
+    status: str = "active",
+    refines: list[str] | None = None,
+    supersedes: list[str] | None = None,
+    body: str = "",
+) -> tuple[str, str]:
+    did = f"D-{number:03d}"
+    lines = ["---", f"id: {did}", f'title: "{title}"', f"status: {status}"]
+    if refines:
+        lines.append(f"refines: [{', '.join(refines)}]")
+    if supersedes:
+        lines.append("supersedes:")
+        lines.extend(f"  - {s}" for s in supersedes)
+    lines += ["---", "", f"# {did}: {title}", "", "## Decision", body or "A rule.", ""]
+    return f"{did}-{slug}.md", "\n".join(lines)
+
+
+def write_repo(tmp: Path, files: list[tuple[str, str]], features: dict | None = None) -> Path:
+    directory = tmp / "decisions"
+    directory.mkdir(parents=True, exist_ok=True)
+    for name, text in files:
+        (directory / name).write_text(text, encoding="utf-8")
+    if features is not None:
+        (tmp / "features.json").write_text(json.dumps(features), encoding="utf-8")
+    return tmp
+
+
+def base_features(governed_root: list[str], children: list[dict] | None = None) -> dict:
+    return {
+        "root": {"id": "product", "governed_by": governed_root, "paths": []},
+        "features": children or [],
+        "edges": [],
+    }
+
+
+def run(root: Path, *args: str) -> tuple[int, str]:
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT), *args, "--root", str(root)],
+        capture_output=True,
+        text=True,
+    )
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def check(root: Path, *extra: str) -> tuple[int, dict]:
+    code, out = run(root, "check", "--json", *extra)
+    return code, json.loads(out)
+
+
+@pytest.fixture
+def clean(tmp_path: Path) -> Path:
+    files = [
+        decision(1, "parity", "Parity"),
+        decision(
+            2,
+            "errors",
+            "Clear errors",
+            refines=["D-001"],
+            body="Follows [D-001](D-001-parity.md).",
+        ),
+    ]
+    children = [
+        {"id": "chat", "parent": "product", "governed_by": ["D-002"], "paths": ["src/**"]},
+        {"id": "chat.stream", "parent": "chat", "governed_by": [], "paths": []},
+    ]
+    return write_repo(tmp_path, files, base_features(["D-001"], children))
+
+
+def test_clean_repository_passes(clean: Path) -> None:
+    code, result = check(clean)
+    assert code == 0, result
+    assert result["decisions"] == 2
+    assert result["errors"] == []
+
+
+def test_forward_link_is_an_error(tmp_path: Path) -> None:
+    root = write_repo(
+        tmp_path,
+        [decision(1, "a", "A", refines=["D-002"]), decision(2, "b", "B")],
+        base_features(["D-001", "D-002"]),
+    )
+    code, result = check(root)
+    assert code == 1
+    assert any("points forward at D-002" in e for e in result["errors"])
+
+
+def test_missing_target_and_unknown_field(tmp_path: Path) -> None:
+    name, text = decision(2, "b", "B", refines=["D-009"])
+    text = text.replace("status: active", "status: active\nkind: principle")
+    root = write_repo(tmp_path, [decision(1, "a", "A"), (name, text)], base_features(["D-001", "D-002"]))
+    code, result = check(root)
+    assert code == 1
+    assert any("D-009, which does not exist" in e for e in result["errors"])
+    assert any("unknown front matter field(s): kind" in e for e in result["errors"])
+
+
+def test_supersede_must_flip_status(tmp_path: Path) -> None:
+    root = write_repo(
+        tmp_path,
+        [decision(1, "a", "A"), decision(2, "b", "B", supersedes=["D-001"])],
+        base_features(["D-002"]),
+    )
+    code, result = check(root)
+    assert code == 1
+    assert any("superseded by D-002 but status is active" in e for e in result["errors"])
+
+
+def test_superseded_without_replacement(tmp_path: Path) -> None:
+    root = write_repo(tmp_path, [decision(1, "a", "A", status="superseded")], base_features([]))
+    code, result = check(root)
+    assert code == 1
+    assert any("no decision lists it in supersedes" in e for e in result["errors"])
+
+
+def test_feature_map_references(tmp_path: Path) -> None:
+    features = base_features(
+        ["D-001", "D-007"],
+        [{"id": "x", "parent": "ghost", "governed_by": [], "paths": []}],
+    )
+    features["edges"] = [{"from": "x", "to": "nowhere", "type": "spans"}]
+    root = write_repo(tmp_path, [decision(1, "a", "A")], features)
+    code, result = check(root)
+    assert code == 1
+    errors = "\n".join(result["errors"])
+    assert "governed_by D-007, which does not exist" in errors
+    assert "parent ghost does not exist" in errors
+    assert "to does not exist" in errors
+
+
+def test_governed_by_superseded_is_an_error(tmp_path: Path) -> None:
+    root = write_repo(
+        tmp_path,
+        [decision(1, "a", "A", status="superseded"), decision(2, "b", "B", supersedes=["D-001"])],
+        base_features(["D-001", "D-002"]),
+    )
+    code, result = check(root)
+    assert code == 1
+    assert any("D-001, which is superseded" in e for e in result["errors"])
+
+
+def test_unlinked_mention_and_orphan_are_warnings(tmp_path: Path) -> None:
+    root = write_repo(
+        tmp_path,
+        [decision(1, "a", "A"), decision(2, "b", "B", body="As D-001 says.")],
+        base_features(["D-001"]),
+    )
+    code, result = check(root)
+    assert code == 0
+    warnings = "\n".join(result["warnings"])
+    assert "mentions D-001 without a link" in warnings
+    assert "D-002 governs no feature" in warnings
+
+
+def test_bad_file_name(tmp_path: Path) -> None:
+    root = write_repo(tmp_path, [("D-1-Bad.md", "---\nid: D-1\n---\n")], base_features([]))
+    code, result = check(root)
+    assert code == 1
+    assert any("file name must be" in e for e in result["errors"])
+
+
+def test_index_generate_and_stale(clean: Path) -> None:
+    code, out = run(clean, "index", "--check")
+    assert code == 1
+    code, out = run(clean, "index")
+    assert code == 0, out
+    text = (clean / "decisions" / "INDEX.md").read_text()
+    assert "[D-002](D-002-errors.md): Clear errors | active | [D-001](D-001-parity.md)" in text
+    assert "`chat`" in text
+    assert run(clean, "index", "--check")[0] == 0
+    assert check(clean)[0] == 0
+    decision_file = clean / "decisions" / "D-002-errors.md"
+    decision_file.write_text(decision_file.read_text().replace("Clear errors", "Clearer errors"))
+    code, result = check(clean)
+    assert code == 1
+    assert any("INDEX.md: stale" in e for e in result["errors"])
+
+
+def test_impact_decision_and_feature(clean: Path) -> None:
+    code, out = run(clean, "impact", "D-001", "chat.stream", "--json")
+    assert code == 0, out
+    results = {r["id"]: r for r in json.loads(out)["results"]}
+    assert results["D-001"]["refined_by"] == ["D-002"]
+    assert results["D-001"]["features"] == ["product"]
+    assert set(results["D-001"]["inherited_by"]) == {"chat", "chat.stream"}
+    inherited = {(i["decision"], i["from"]) for i in results["chat.stream"]["inherited"]}
+    assert inherited == {("D-002", "chat"), ("D-001", "product")}
+    assert run(clean, "impact", "D-404")[0] == 1
+
+
+def git(root: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+        check=True,
+        capture_output=True,
+    )
+
+
+def test_immutability_against_base(clean: Path) -> None:
+    git(clean, "init", "-q")
+    git(clean, "add", ".")
+    git(clean, "commit", "-qm", "base")
+    assert check(clean, "--base", "HEAD")[0] == 0
+
+    target = clean / "decisions" / "D-002-errors.md"
+    original = target.read_text()
+    target.write_text(original.replace("Follows", "Extends"))
+    code, result = check(clean, "--base", "HEAD")
+    assert code == 1
+    assert any("active at HEAD and edited" in e for e in result["errors"])
+
+    # superseding is the one change allowed
+    target.write_text(original.replace("status: active", "status: superseded"))
+    name, text = decision(3, "errors-v2", "Clear errors v2", refines=["D-001"], supersedes=["D-002"])
+    (clean / "decisions" / name).write_text(text)
+    features = json.loads((clean / "features.json").read_text())
+    features["features"][0]["governed_by"] = ["D-003"]
+    (clean / "features.json").write_text(json.dumps(features))
+    code, result = check(clean, "--base", "HEAD")
+    assert code == 0, result
+
+    target.unlink()
+    code, result = check(clean, "--base", "HEAD")
+    assert code == 1
+    assert any("removed or renamed" in e for e in result["errors"])
