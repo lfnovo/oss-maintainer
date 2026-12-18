@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   longer converts a document of principles wholesale, checks every draft against the code
   and presents the counterexamples, and walks through the decisions with the maintainer one
   at a time (#36, #34). It suggests more than one search for declined work (#34).
+- Adoption marks an unknown reason as unknown instead of writing a plausible one, follows
+  delegated work (an external engine, service or subprocess) when it checks a draft against
+  the code, and may renumber the set until the adoption PR merges. An adoption PR carries
+  one **Adoption** line in place of the three ledger lines.
 - Adoption and `init` check that the risk labels exist on GitHub and propose creating the
   missing ones; `init` on an existing profile proposes what is missing instead of treating
   only the fresh case (#34).

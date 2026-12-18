@@ -36,12 +36,19 @@ For each decision, draft the file in the format of `format.md`. Keep:
   `needs-design` issue (`format.md`, "Three destinations") that the decision links to.
 - **the evidence.** Link the issue, PR or document that shows the choice was made; mark a
   decision inferred only from the code as such in the draft you present (not in the file).
+- **the reason, only when a source gives it.** The same goes for the *why*. When nothing
+  says why the choice was made or why an alternative lost, do not write a plausible reason:
+  leave it out of the file, mark it "reason unknown" in the draft you present, and ask the
+  maintainer. An invented reason reads exactly like a real one and nobody checks it later.
 - **the hierarchy.** The few decisions everything else narrows go first; the rest `refines`
   them. A principle is a decision at the top of a chain. A draft that is only a consequence
   of another is merged into it.
 
 **Check every draft against the code.** Search for counterexamples of each rule, inferred or
-documented. Decisions say what the project should be, so a contradiction is legitimate, but
+documented. Follow the work where the code hands it over: when a call is delegated to an external
+engine, service or subprocess, check whether the rule still holds on that path, since a
+guarantee the project gives in its own code is often not given by what it delegates to.
+Decisions say what the project should be, so a contradiction is legitimate, but
 it has to be visible before the maintainer accepts the rule. For each one the maintainer
 chooses: the code is wrong (an issue), the rule was too wide (narrow it), or it is a known
 exception (say so in the decision).
@@ -67,7 +74,9 @@ feature tree with its `governed_by`, and the open questions you routed elsewhere
 Then walk through the decisions **one at a time**. For each: the rule as drafted, what the
 code does today (counterexamples included), your opinion, and the one question that needs
 the maintainer. Their answer often changes the rule, removes it or splits it, so do not ask
-for a verdict on the set. Write only what was accepted, then:
+for a verdict on the set. Write only what was accepted. If decisions were dropped or merged
+along the way, renumber the set so it has no gaps; this is the only moment renumbering is
+allowed (`format.md`). Then:
 
 ```bash
 python3 scripts/decisions.py check --root <repo>

@@ -17,8 +17,8 @@ Collect what an issue needs, from the conversation first and from the maintainer
 what is missing:
 
 - **Skill** involved (`init`, `triage`, `review-pr`, `release`, `process-discussions`,
-  `smoke-e2e`, `decisions`, `design`, `develop`, `open-pr`, or the plugin as a whole) and the **harness** (Claude Code or Codex, with
-  its version when known).
+  `smoke-e2e`, `decisions`, `design`, `develop`, `open-pr`, or the plugin as a whole) and
+  the **harness** (Claude Code or Codex, with its version when known).
 - **Plugin version**: the `version` in the installed plugin manifest.
 - **Context**: the project's artifact archetype and the readiness table when a profile
   exists (run the validator bundled with the `init` skill with `--json`; include statuses

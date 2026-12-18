@@ -3,7 +3,8 @@
 ## Decision file
 
 One file per decision: `decisions/D-NNN-slug.md`, with a lowercase, hyphenated slug.
-Numbers are never reused.
+Numbers are never reused. The one exception is adoption: until the adoption PR merges, the
+set may be renumbered freely as drafts are dropped and merged; after that, never.
 
 ```markdown
 ---
