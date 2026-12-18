@@ -73,7 +73,11 @@ harness supports them, then consolidate; never skip files silently, and say what
   than asked (scope creep)?
 - **Decisions**: check the PR's decision ledger, then answer the three questions of
   `decisions/references/pr-ledger.md`: does each "follows" hold; does the diff contradict a
-  decision it did not declare; is there a choice no decision covers. Every id the PR cites
+  decision it did not declare; is there a choice no decision covers. A decision file the PR
+  adds is reviewed as text too (`decisions/references/format.md`, "Decision, convention or
+  code map"): is it a decision or a convention; does it state the invariant, or would a
+  refactor that changes no choice contradict it; does the code already contradict it without
+  the PR saying so. Every id the PR cites
   must exist (`decisions.py impact <ids>` exits 1 on an unknown one). When the PR touches
   `decisions/` or `features.json`, run `decisions.py check --base <base branch>`: an edited
   active decision or a broken link is a P0. An undeclared contradiction is a P0; an

@@ -1,0 +1,40 @@
+name: Plugin feedback
+description: A bug, a wrong trigger, a gap or an improvement for an oss-maintainer skill
+title: "[<skill>] "
+labels: ["plugin-feedback"]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill and harness
+      description: The skill involved, the harness (Claude Code or Codex) and the plugin version.
+      placeholder: decisions · Claude Code · plugin 0.4.0
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Project context
+      description: The artifact archetype and the readiness statuses, when a profile exists. Statuses only, never the profile's contents.
+  - type: textarea
+    id: doing
+    attributes:
+      label: What I was doing
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What went wrong / what would be better
+      description: The observed behaviour and the expected behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: A transcript excerpt, a command and its output. Remove anything private first.
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggestion
