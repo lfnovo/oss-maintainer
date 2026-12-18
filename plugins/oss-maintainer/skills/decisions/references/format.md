@@ -8,23 +8,24 @@ Numbers are never reused.
 ```markdown
 ---
 id: D-024
-title: "Shared behaviour lives in the base class"
+title: "An engine named explicitly is honoured or the call fails"
 status: active            # active | superseded
 refines: [D-001]          # parent decision(s): this one narrows them
 pairs_with: [D-014]       # related; neither refines the other
 supersedes: [D-019]       # the decision(s) this one replaces
 ---
 
-# D-024: Shared behaviour lives in the base class
+# D-024: An engine named explicitly is honoured or the call fails
 
 ## Context
 The problem, the forces, links to the public issues or PRs behind it.
 
 ## Decision
-The rule, written so a reviewer can tell whether a diff follows it.
+The rule, written so a reviewer can tell whether a diff follows it. The invariant, not the
+mechanism: no function names, file names or signatures.
 
 ## Alternatives considered
-- What else was weighed, and why it lost.
+- The option a reasonable person would have picked, and why it lost.
 
 ## Consequences
 - What gets easier, what gets harder, what this rules out.
@@ -57,6 +58,41 @@ and in which PR), no feature list (the link lives in `features.json`).
 
 Something deliberately not built is an `active` decision whose rule is "we do not do X".
 There is no `proposed` or `pending` status: an undecided question is not a file.
+
+## Decision, convention or code map
+
+Not every rule a project follows is a decision. Three kinds of knowledge look alike and live
+in different places:
+
+| Kind | What it is | Home |
+|---|---|---|
+| Decision | A product principle: a choice the code alone does not reveal, that a reviewer needs to cite, and whose loss someone outside the code would feel | `decisions/` |
+| Convention | How code is written here: idioms, the shape of a module, naming, the mould for a new one | `ARCHITECTURE.md` (or the contributor docs) |
+| Code map | Where things live and how data flows | `AGENTS.md` (or `docs/`) |
+
+Two tests, applied in this order:
+
+1. **Who notices when it is broken?** If only someone reading the code would, it is a
+   convention. "A processor has an outer and an inner function" is a convention; the choice
+   behind it, "a total failure raises, never returns empty content", is the decision.
+2. **Would a refactor that changes no choice contradict the text?** Then the text describes
+   mechanism. Rewrite it one level up, as the invariant, and move the mechanism to the
+   conventions as the current way of meeting it. "Routing lives in `route_for_mime()`" becomes
+   "there is one source of truth for what is supported, and everything that answers about
+   support consults it".
+
+One principle often holds both: "synchronous libraries run in the executor" is a decision
+(no blocking work on the event loop) and a convention (the closure and the executor call).
+Split it.
+
+A project with decision records keeps `ARCHITECTURE.md`, with a narrower job: conventions.
+It no longer restates the product principles; it points to `decisions/` for them.
+
+**Granularity.** One choice per file. A decision that exists only as a consequence of
+another is a sentence in that one: `refines` adds a choice, not a consequence. A decision
+states the purpose or the limit and never enumerates what the product does; the list is
+`features.json`. When a principle bundles a settled rule with one still arguable, only the
+settled part is the decision; the rest goes to a Discussion that the decision links to.
 
 ## Three destinations
 
