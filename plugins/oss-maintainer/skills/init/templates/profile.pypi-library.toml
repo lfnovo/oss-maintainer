@@ -37,7 +37,9 @@ package = "TODO distribution name on PyPI"
 # resolve an absolute wheel path, run outside the checkout, and use python -I.
 gate = "TODO configure the PyPI clean-room gate for this package's module and surfaces"
 surfaces = ["library"]                      # library | cli | mcp
-extras = []
+# extras are read from [project.optional-dependencies] in pyproject.toml; set
+# extras = [...] only when that metadata is not static PEP 621 (Poetry, dynamic setup.py).
+extras_skip = {}                            # extra = "reason", for extras this machine cannot install
 identity = "sha256"
 
 [labels]

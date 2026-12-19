@@ -337,6 +337,115 @@ def validate_init(profile: dict, report: Report, root: Path) -> None:
         check_field(cap, project, "project.commands_doc", "path", False, root)
 
 
+def declared_extras(root: Path) -> list[str] | None:
+    """Extras declared in PEP 621 metadata, or None when pyproject.toml cannot say."""
+    pyproject, _ = load_toml(root / "pyproject.toml")
+    project = (pyproject or {}).get("project")
+    if not isinstance(project, dict):
+        return None
+    dynamic = project.get("dynamic", [])
+    if isinstance(dynamic, list) and "optional-dependencies" in dynamic:
+        return None
+    groups = project.get("optional-dependencies", {})
+    if not isinstance(groups, dict):
+        return None
+    return sorted(groups)
+
+
+def gate_text(gate: str, root: Path) -> str | None:
+    """The gate command plus every repository file it names, or None when it names none."""
+    files = []
+    for token in re.split(r"[\s;&|()<>'\"=]+", gate):
+        path = root / token
+        if token and not Path(token).is_absolute() and path.is_file():
+            try:
+                files.append(path.read_text(encoding="utf-8", errors="replace"))
+            except OSError:
+                continue
+    return "\n".join([gate, *files]) if files else None
+
+
+def validate_pypi_extras(cap: dict, pypi: dict, root: Path) -> None:
+    """Derive the extras the release checks from pyproject.toml; the profile only overrides.
+
+    A profile list that restates the metadata is a drift source: a new extra added to
+    pyproject.toml and forgotten in the profile stops being checked without a word.
+    """
+    listed = check_field(cap, pypi, "artifacts.pypi.extras", "list", False, root)
+    skip = pypi.get("extras_skip", {})
+    if not check_markers(cap, skip, "artifacts.pypi.extras_skip"):
+        if not isinstance(skip, dict) or not all(
+            isinstance(reason, str) and reason.strip() for reason in skip.values()
+        ):
+            cap["missing"].append(
+                "artifacts.pypi.extras_skip (expected table of extra = reason)"
+            )
+            skip = {}
+    else:
+        skip = {}
+    declared = declared_extras(root)
+    if declared is None:
+        if skip:
+            cap["warnings"].append(
+                "artifacts.pypi.extras_skip has no effect: pyproject.toml declares no "
+                "static [project.optional-dependencies]; list the extras to check in "
+                "artifacts.pypi.extras"
+            )
+        if listed:
+            cap["assumed"].append(
+                "artifacts.pypi.extras: the profile list (no PEP 621 extras to derive from)"
+            )
+        return
+    if listed is not None and not listed and declared:
+        cap["warnings"].append(
+            "artifacts.pypi.extras = [] no longer means no extras: every extra in "
+            "pyproject.toml is derived; remove the field, and list exclusions in extras_skip"
+        )
+    if listed:
+        missing = sorted(set(declared) - set(listed) - set(skip))
+        unknown = sorted(set(listed) - set(declared))
+        if missing:
+            cap["warnings"].append(
+                "artifacts.pypi.extras overrides pyproject.toml and leaves out "
+                + ", ".join(missing)
+                + "; remove the field to derive every extra, or move them to extras_skip"
+            )
+        elif not unknown:
+            cap["warnings"].append(
+                "artifacts.pypi.extras restates pyproject.toml; remove it so new extras "
+                "are checked without a profile edit"
+            )
+        if unknown:
+            cap["missing"].append(
+                "artifacts.pypi.extras: not declared in pyproject.toml: "
+                + ", ".join(unknown)
+            )
+        return
+    stale = sorted(set(skip) - set(declared))
+    if stale:
+        cap["warnings"].append(
+            "artifacts.pypi.extras_skip names extras pyproject.toml does not declare: "
+            + ", ".join(stale)
+        )
+    checked = [name for name in declared if name not in skip]
+    cap["assumed"].append(
+        "artifacts.pypi.extras: derived from pyproject.toml ("
+        + (", ".join(checked) or "none")
+        + ")"
+    )
+    gate = pypi.get("gate")
+    text = gate_text(gate, root) if isinstance(gate, str) and not marker(gate) else None
+    if text is not None:
+        uncovered = [name for name in checked if name not in text]
+        if uncovered:
+            cap["warnings"].append(
+                "the package gate never names the extras "
+                + ", ".join(uncovered)
+                + "; the release still installs them in its extras step, but the "
+                "project's own gate does not exercise them"
+            )
+
+
 def validate_release(profile: dict, report: Report, root: Path) -> None:
     cap = report.capability("release")
     project = table_at(profile, "project", cap)
@@ -429,7 +538,7 @@ def validate_release(profile: dict, report: Report, root: Path) -> None:
         check_field(cap, pypi, "artifacts.pypi.gate", "str", True, root)
         for field in ("install_check", "identity"):
             check_field(cap, pypi, f"artifacts.pypi.{field}", "str", False, root)
-        check_field(cap, pypi, "artifacts.pypi.extras", "list", False, root)
+        validate_pypi_extras(cap, pypi, root)
         check_choice(
             cap,
             pypi,

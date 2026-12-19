@@ -74,7 +74,8 @@ skill. `skills/init/scripts/validate_profile.py` enforces it; this file explains
 | `[artifacts.pypi].package` | str | release if `pypi-library` | | distribution name on the index |
 | `[artifacts.pypi].gate` | str | release if `pypi-library` | | build + clean-room install command |
 | `[artifacts.pypi].surfaces` | list | | `["library"]` | `library`, `cli`, `mcp` |
-| `[artifacts.pypi].extras` | list | | `[]` | extras that must still resolve |
+| `[artifacts.pypi].extras` | list | | derived from `pyproject.toml` | override for metadata that is not static PEP 621 (Poetry, a dynamic `setup.py`); when `[project.optional-dependencies]` exists, leave it out so every extra is checked |
+| `[artifacts.pypi].extras_skip` | table | | `{}` | extra → reason, for extras the release machine cannot or should not install (dev-only, GPU, platform-locked); the reason goes in the run record |
 | `[artifacts.pypi].install_check` | str | | | import or command that proves a bare install works |
 | `[artifacts.pypi].identity` | str | | `sha256` | of the wheel and sdist |
 | `[artifacts.npm].package` | str | release if `npm-package` | | placeholder archetype in v1 |
