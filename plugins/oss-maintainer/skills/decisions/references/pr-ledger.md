@@ -29,6 +29,18 @@ touches. Cite only ids that exist; `review-pr` checks them with the script.
 
 When the repository has no decision records yet, skip the ledger and say so in one line.
 
+An adoption PR (`adoption.md`) is the exception to the three lines: every decision in it is
+new, so "Follows: none, New: all" tells the reviewer nothing. Write one line instead:
+
+```markdown
+## Decisions
+
+- **Adoption:** 14 decisions written from existing behaviour. Where the code contradicts
+  one, the gap is tracked in #41 and #42; the open questions are in Discussion #40.
+```
+
+It is labelled `needs-judgment`: the decisions themselves are the thing to judge.
+
 ## Risk label
 
 The ledger decides the label, so the maintainer knows where to spend judgment:

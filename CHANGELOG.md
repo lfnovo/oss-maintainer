@@ -5,6 +5,36 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- `decisions` skill says what a decision is and at what level it is written (#36). Three
+  kinds of knowledge get three homes: a decision (a product principle) in `decisions/`, a
+  code convention in `ARCHITECTURE.md`, the code map in `AGENTS.md`. A decision states the
+  invariant, not the mechanism (no function names, file names or signatures), with a test:
+  if a refactor that changes no choice would contradict the text, it describes mechanism.
+  A decision does not enumerate features, holds one choice and only its settled part, and
+  names a real alternative. The template example is now at the invariant level.
+- Adoption sorts each candidate into decision, convention or code map before drafting, no
+  longer converts a document of principles wholesale, checks every draft against the code
+  and presents the counterexamples, and walks through the decisions with the maintainer one
+  at a time (#36, #34). It suggests more than one search for declined work (#34).
+- Adoption marks an unknown reason as unknown instead of writing a plausible one, follows
+  delegated work (an external engine, service or subprocess) when it checks a draft against
+  the code, and may renumber the set until the adoption PR merges. An adoption PR carries
+  one **Adoption** line in place of the three ledger lines.
+- Adoption and `init` check that the risk labels exist on GitHub and propose creating the
+  missing ones; `init` on an existing profile proposes what is missing instead of treating
+  only the fresh case (#34).
+- `review-pr` reviews a decision file a PR adds as text: decision or convention, invariant or
+  mechanism, contradicted by the code or not (#36).
+
+### Fixed
+- `plugin-feedback` reads the labels back after creating the issue and tells the reporter
+  when `plugin-feedback` could not be applied, which is what GitHub does, silently, for
+  accounts without write access (#35). An issue form applies the label for issues opened
+  from the web.
+
 ## [0.4.0] - 2026-12-17
 
 The plugin now covers the whole life of a change around one idea: the code says what the

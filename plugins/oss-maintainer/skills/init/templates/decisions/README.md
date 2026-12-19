@@ -14,6 +14,10 @@ Rules: a decision is written in the PR that makes the choice; once active it is 
 edited (a new file supersedes it, and the old one only flips its status); links point back
 to decisions that already exist; files stay true for as long as they are active.
 
+A decision is a product principle, written as the invariant: no function names, file names
+or signatures. How code is written here (idioms, the shape of a module) is a convention and
+lives in `ARCHITECTURE.md`, not in this folder.
+
 An open question is not a file: it lives in a Discussion while nobody will build it, and in
 an issue labelled `needs-design` once someone will.
 

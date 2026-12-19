@@ -88,8 +88,17 @@ profile only when the paths differ from the defaults. When they do not exist, pr
 the folder with its README and a draft feature map, and offer the adoption flow of the
 `decisions` skill (`references/adoption.md`) to draft the first records as a separate step.
 Propose the risk labels (`low-risk`, `needs-judgment`, `breaks-decision`) in `[labels]` with
-the others. An older profile with `.maintainer/decisions.md` keeps it; it is read as the
-maintenance log, and renaming it is offered, never done silently.
+the others, and check with `gh label list` that the names they resolve to exist on the
+repository: list the missing ones in the proposal and create them only with the maintainer's
+ok. The validator works offline and cannot see GitHub, so a label named in the profile and
+absent on the repository is reported in this proposal, next to the readiness table.
+
+**An existing profile is completed, not skipped.** When `.maintainer/` already exists, run
+the same detection and propose only what is missing for the capabilities the plugin has
+gained since: the decision records scaffold, the `[decisions]` table when the paths differ,
+the risk labels in `[labels]` and on GitHub. Nothing already confirmed is rewritten. An
+older profile with `.maintainer/decisions.md` keeps it; it is read as the maintenance log,
+and renaming it is offered, never done silently.
 
 Each fact has one home. Commands stay in `AGENTS.md` or the `Makefile` and are referenced by
 target name; the profile holds fields; the runbook holds the release sequence and the

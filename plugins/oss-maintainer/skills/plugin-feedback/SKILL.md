@@ -17,8 +17,8 @@ Collect what an issue needs, from the conversation first and from the maintainer
 what is missing:
 
 - **Skill** involved (`init`, `triage`, `review-pr`, `release`, `process-discussions`,
-  `smoke-e2e`, or the plugin as a whole) and the **harness** (Claude Code or Codex, with
-  its version when known).
+  `smoke-e2e`, `decisions`, `design`, `develop`, `open-pr`, or the plugin as a whole) and
+  the **harness** (Claude Code or Codex, with its version when known).
 - **Plugin version**: the `version` in the installed plugin manifest.
 - **Context**: the project's artifact archetype and the readiness table when a profile
   exists (run the validator bundled with the `init` skill with `--json`; include statuses
@@ -73,7 +73,16 @@ readiness: <one line per capability, statuses only>
 Filed with the plugin-feedback skill. The maintainer of the plugin decides what to do.
 ```
 
-Write the issue in English. Report the issue URL.
+Write the issue in English. After creating it, read its labels back:
+
+```bash
+gh issue view <number> --repo lfnovo/oss-maintainer --json labels
+```
+
+GitHub drops labels from accounts without triage or write access, silently and with a
+successful exit, and most reporters are outside contributors. When `plugin-feedback` is not
+on the issue, say so with the URL: the label could not be applied and a maintainer will add
+it; the skill name in the title keeps the issue findable meanwhile. Report the issue URL.
 
 ## Error handling
 
@@ -81,5 +90,7 @@ Write the issue in English. Report the issue URL.
   `https://github.com/lfnovo/oss-maintainer/issues/new`.
 - The `plugin-feedback` label does not exist: retry once without `--label`; never create
   labels on that repository.
+- The issue was created without the label (no write access): report it as above; do not
+  retry, comment or edit the issue to work around it.
 - Never modify files under the installed plugin, and never include secrets or private
   identifiers in the issue.
