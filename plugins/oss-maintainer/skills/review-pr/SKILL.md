@@ -91,6 +91,11 @@ harness supports them, then consolidate; never skip files silently, and say what
   tests.
 - **Security**: secrets in the diff, injection, input validation on exposed surfaces, and
   changes to policy files, workflows or scripts.
+- **Packaging**: a new optional-dependency group (`[project.optional-dependencies]` or its
+  equivalent) is a new install path users can choose. Check that the project's own package
+  gate exercises it, and say so in the report; the release reads the extras from the
+  metadata, so no profile edit is needed unless the profile overrides
+  `[artifacts.pypi].extras`.
 
 ## Report
 
