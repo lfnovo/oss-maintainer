@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-19
+
 ### Changed
+- `release` reads the extras of a PyPI library from `[project.optional-dependencies]` in
+  `pyproject.toml` instead of `[artifacts.pypi].extras`, so an extra added to the project is
+  checked without a profile edit (#38). `[artifacts.pypi].extras` stays as an override for
+  metadata that is not static PEP 621; new `[artifacts.pypi].extras_skip` excludes an extra
+  with a reason. The validator lists the derived extras, warns when the profile restates or
+  drops a declared extra, blocks on a listed extra the project does not declare, and warns
+  when the project's own gate script never names an extra. `extras = []` in an existing
+  profile now derives every extra, with a warning. `review-pr` checks that a new
+  optional-dependency group is exercised by the project's gate.
 - `decisions` skill says what a decision is and at what level it is written (#36). Three
   kinds of knowledge get three homes: a decision (a product principle) in `decisions/`, a
   code convention in `ARCHITECTURE.md`, the code map in `AGENTS.md`. A decision states the
