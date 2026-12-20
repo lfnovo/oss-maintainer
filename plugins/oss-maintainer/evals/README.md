@@ -58,3 +58,8 @@ release of a downstream repository and is recorded there.
 See [parity/0.4.0.md](parity/0.4.0.md): deterministic coverage of `decisions.py` and a check
 on a real repository. The new skills have no eval cases yet; their behavioral validation is
 listed there as not run.
+
+## 0.5.0 validation
+
+See [parity/0.5.0.md](parity/0.5.0.md): deterministic coverage of the derived PyPI extras.
+The behavioural runs are listed there as not run.

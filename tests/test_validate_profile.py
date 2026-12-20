@@ -496,3 +496,92 @@ def test_decisions_table_is_known_and_paths_are_checked(scratch: Path):
     (scratch / "features.json").write_text("{}")
     report, _, _ = vp.validate(scratch, ["review-pr"])
     assert not any(m.startswith("decisions.") for m in report.capabilities["review-pr"]["missing"])
+
+
+def pypi_repo(tmp_path, optional_dependencies=None, dynamic=False):
+    root = tmp_path / "repo"
+    shutil.copytree(FIXTURES / "pypi-library", root)
+    set_profile_value(root, "release.distribution_trigger", "make tag")
+    lines = ['[project]', 'name = "example-lib"', 'version = "2.3.0"']
+    if dynamic:
+        lines.append('dynamic = ["optional-dependencies"]')
+    if optional_dependencies is not None:
+        lines.append("[project.optional-dependencies]")
+        lines += [f'{name} = ["dep-{name}"]' for name in optional_dependencies]
+    (root / "pyproject.toml").write_text("\n".join(lines) + "\n")
+    return root
+
+
+def release_cap(root):
+    report, _, _ = vp.validate(root, ["release"])
+    return report.capabilities["release"]
+
+
+def test_pypi_extras_are_derived_from_pyproject(tmp_path):
+    root = pypi_repo(tmp_path, ["transformers", "validation"])
+    cap = release_cap(root)
+    assert cap["status"] == "ready", cap
+    assert "artifacts.pypi.extras: derived from pyproject.toml (transformers, validation)" in cap["assumed"]
+    assert not any("extras" in w for w in cap["warnings"])
+
+
+def test_pypi_extras_skip_needs_a_reason_and_is_left_out(tmp_path):
+    root = pypi_repo(tmp_path, ["cuda", "validation"])
+    set_profile_value(root, "artifacts.pypi.extras_skip", {"cuda": "needs a GPU"})
+    cap = release_cap(root)
+    assert "artifacts.pypi.extras: derived from pyproject.toml (validation)" in cap["assumed"]
+    set_profile_value(root, "artifacts.pypi.extras_skip", {"cuda": " "})
+    assert "artifacts.pypi.extras_skip (expected table of extra = reason)" in release_cap(root)["missing"]
+
+
+def test_pypi_extras_skip_naming_an_undeclared_extra_warns(tmp_path):
+    root = pypi_repo(tmp_path, ["validation"])
+    set_profile_value(root, "artifacts.pypi.extras_skip", {"gone": "removed"})
+    assert any("does not declare: gone" in w for w in release_cap(root)["warnings"])
+
+
+def test_pypi_extras_restating_pyproject_warns(tmp_path):
+    root = pypi_repo(tmp_path, ["transformers", "validation"])
+    set_profile_value(root, "artifacts.pypi.extras", ["transformers", "validation"])
+    cap = release_cap(root)
+    assert cap["status"] == "ready"
+    assert any("restates pyproject.toml" in w for w in cap["warnings"])
+
+
+def test_pypi_extras_override_that_drops_a_declared_extra_warns(tmp_path):
+    root = pypi_repo(tmp_path, ["transformers", "validation"])
+    set_profile_value(root, "artifacts.pypi.extras", ["transformers"])
+    assert any("leaves out validation" in w for w in release_cap(root)["warnings"])
+
+
+def test_pypi_extras_naming_an_undeclared_extra_blocks(tmp_path):
+    root = pypi_repo(tmp_path, ["validation"])
+    set_profile_value(root, "artifacts.pypi.extras", ["validation", "typo"])
+    cap = release_cap(root)
+    assert cap["status"] == "incomplete"
+    assert "artifacts.pypi.extras: not declared in pyproject.toml: typo" in cap["missing"]
+
+
+def test_pypi_empty_extras_list_now_derives_and_warns(tmp_path):
+    root = pypi_repo(tmp_path, ["validation"])
+    set_profile_value(root, "artifacts.pypi.extras", [])
+    cap = release_cap(root)
+    assert "artifacts.pypi.extras: derived from pyproject.toml (validation)" in cap["assumed"]
+    assert any("no longer means no extras" in w for w in cap["warnings"])
+
+
+def test_pypi_extras_without_pep621_metadata_use_the_profile(tmp_path):
+    root = pypi_repo(tmp_path, dynamic=True)
+    set_profile_value(root, "artifacts.pypi.extras", ["validation"])
+    cap = release_cap(root)
+    assert cap["status"] == "ready"
+    assert any("the profile list" in a for a in cap["assumed"])
+
+
+def test_pypi_gate_script_that_never_names_an_extra_warns(tmp_path):
+    root = pypi_repo(tmp_path, ["transformers", "validation"])
+    (root / "scripts").mkdir()
+    (root / "scripts/gate.sh").write_text("pip install '.[validation]'\n")
+    set_profile_value(root, "artifacts.pypi.gate", "bash scripts/gate.sh")
+    warnings = release_cap(root)["warnings"]
+    assert any("never names the extras transformers;" in w for w in warnings), warnings

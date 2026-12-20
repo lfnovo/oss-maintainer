@@ -41,8 +41,13 @@ surface, from a clean environment, with no repository on the path:
 4. **Surface smokes** per `[artifacts.pypi].surfaces`: `library` (import and one call),
    `cli` (`--help` plus one real invocation on a fixture), `mcp` (the server starts and
    answers a real `initialize` handshake).
-5. **Extras resolve**: each entry in `[artifacts.pypi].extras` installs against the published
-   pins.
+5. **Extras resolve**: every extra the project declares installs against the published pins.
+   Read the list from `[project.optional-dependencies]` in `pyproject.toml`, not from the
+   profile; `[artifacts.pypi].extras` replaces it only when that metadata is not static
+   PEP 621 (Poetry, a dynamic `setup.py`). Leave out each extra in
+   `[artifacts.pypi].extras_skip` and write its reason in the run record. The validator
+   lists the derived extras (`assumed`) and warns when the project's own gate never names
+   one: say so in the readiness report, because that extra is only checked here.
 6. `[artifacts.pypi].install_check` when set.
 
 The portable gate recipe below also appears in the README profile example. Replace
