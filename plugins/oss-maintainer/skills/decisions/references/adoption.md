@@ -91,7 +91,9 @@ Propose, in the same PR:
 - one line in `AGENTS.md` (or the repository's instruction file): "Before changing behaviour,
   read the decisions that govern the feature you touch (`decisions/`, `features.json`); a
   change that contradicts one stops and asks.";
-- a **Decisions** section in the PR template, with the three ledger lines of `pr-ledger.md`;
+- a **Decisions** section in the PR template, with the three ledger lines of `pr-ledger.md`.
+  The `init` skill ships the section (`templates/snippets/pull-request-decisions.md`) and
+  adds it to an existing template or creates `.github/pull_request_template.md`;
 - the three-destinations rule where the project documents its issue flow;
 - `[decisions]` in `.maintainer/profile.toml` only when the paths differ from the defaults,
   and the risk labels in `[labels]` when the project wants them under other names;

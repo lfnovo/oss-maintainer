@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `init` proposes the **Decisions** section of the PR template when the repository has
+  decision records or is getting the scaffold: it adds the section to an existing template
+  and creates `.github/pull_request_template.md` when there is none. An existing profile is
+  completed the same way. Until now the section was only a suggestion in the adoption flow.
+
 ## [0.5.0] - 2026-12-19
 
 ### Changed
