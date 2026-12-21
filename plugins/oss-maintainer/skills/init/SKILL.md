@@ -78,7 +78,7 @@ Draft the companion files the selected capabilities need, from `templates/`:
 | release | `release/runbook.md` (sequence and policy) and `release/test-matrix.md` (recurring risks), seeded from the release document and the Makefile |
 | smoke-e2e | `smoke/journey.md` (applications only) |
 | process-discussions | the `[discussions]` table; omit it entirely when the repository has no Discussions |
-| decision records | `decisions/README.md` and `features.json` from `templates/decisions/`, when the repository has no `decisions/` (see below) |
+| decision records | `decisions/README.md` and `features.json` from `templates/decisions/`, when the repository has no `decisions/`; the **Decisions** section of the PR template (see below) |
 | optional | `maintenance-log.md`, only when the maintainer asks for a log of maintenance decisions |
 
 **Decision records.** Detect `decisions/` and `features.json` (or the paths a `[decisions]`
@@ -93,10 +93,22 @@ repository: list the missing ones in the proposal and create them only with the 
 ok. The validator works offline and cannot see GitHub, so a label named in the profile and
 absent on the repository is reported in this proposal, next to the readiness table.
 
+**The PR template carries the ledger.** A repository that has decision records, or is about
+to get the scaffold, needs the **Decisions** section in its PR template, so every PR is asked
+which decisions it follows, contradicts or adds (`pr-ledger.md` in the `decisions` skill).
+Look for the template where GitHub reads it: `.github/pull_request_template.md`, the same
+name at the root or in `docs/`, in either letter case. When one exists and has no Decisions
+heading, propose adding the section from `templates/snippets/pull-request-decisions.md` and
+change nothing else in it. When none exists, propose `.github/pull_request_template.md`
+with that section alone; the rest of the description stays with `open-pr` and the
+contribution conventions. A repository with several templates under
+`.github/PULL_REQUEST_TEMPLATE/` gets the section proposed for each. A template that already
+has the heading is left as it is.
+
 **An existing profile is completed, not skipped.** When `.maintainer/` already exists, run
 the same detection and propose only what is missing for the capabilities the plugin has
 gained since: the decision records scaffold, the `[decisions]` table when the paths differ,
-the risk labels in `[labels]` and on GitHub. Nothing already confirmed is rewritten. An
+the risk labels in `[labels]` and on GitHub, the Decisions section of the PR template. Nothing already confirmed is rewritten. An
 older profile with `.maintainer/decisions.md` keeps it; it is read as the maintenance log,
 and renaming it is offered, never done silently.
 
@@ -122,7 +134,8 @@ who wants only review never has to configure registries.
 Show everything at once, so the maintainer reviews a complete, concrete configuration in one
 pass: the archetype and the distribution trigger with their evidence and any alternative;
 every `CONFIRM:` and `TODO` with what would resolve it; the files under `.maintainer/`; the
-one pointer line for `AGENTS.md` from `templates/snippets/agents-md-pointer.md` (when
+Decisions section of the PR template, when decision records are in scope; the one pointer
+line for `AGENTS.md` from `templates/snippets/agents-md-pointer.md` (when
 `CLAUDE.md` exists and does not contain `@AGENTS.md`, mention it; do not duplicate the
 line); the `.gitignore` entries from `templates/snippets/gitignore`; when the project
 publishes tarballs, the `.gitattributes` line from `templates/snippets/gitattributes`; and
@@ -153,8 +166,8 @@ Re-running this skill is always safe: it reads, proposes, and writes only what w
 - Never invent commands, identifiers or URLs; unknown stays `TODO`.
 - Never copy a command body out of `AGENTS.md` or the `Makefile`; reference the target.
 - In scaffold/check/upgrade, write only `.maintainer/`, `AGENTS.md`, `.gitignore`,
-  `.gitattributes`, and the scaffold of `decisions/README.md` and `features.json` within the
-  authorized proposal. Decision records themselves are drafted by the `decisions` skill. The explicit migration mode may also update
+  `.gitattributes`, the scaffold of `decisions/README.md` and `features.json`, and the
+  Decisions section of the PR template, within the authorized proposal. Decision records themselves are drafted by the `decisions` skill. The explicit migration mode may also update
   root/nested `CLAUDE.md`, sibling `AGENTS.md` and references listed in its reviewed plan.
 - Never store tokens or secrets in the profile; private identifiers go to
   `.maintainer/profile.local.toml`, which is gitignored and limited to preference fields.
