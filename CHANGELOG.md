@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
 ### Added
 - `init` proposes the **Decisions** section of the PR template when the repository has
   decision records or is getting the scaffold: it adds the section to an existing template

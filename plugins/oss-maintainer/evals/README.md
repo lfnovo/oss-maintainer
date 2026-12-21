@@ -63,3 +63,8 @@ listed there as not run.
 
 See [parity/0.5.0.md](parity/0.5.0.md): deterministic coverage of the derived PyPI extras.
 The behavioural runs are listed there as not run.
+
+## 0.6.0 validation
+
+See [parity/0.6.0.md](parity/0.6.0.md): structural checks only. The behavioural run of `init`
+proposing the PR template section is listed there as not run.

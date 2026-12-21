@@ -48,7 +48,7 @@ features.json                     what the product does, as a tree; governed_by 
 
 ## Status
 
-Version 0.5.0. Skills:
+Version 0.6.0. Skills:
 
 | Skill | Purpose | Invocation |
 |---|---|---|
