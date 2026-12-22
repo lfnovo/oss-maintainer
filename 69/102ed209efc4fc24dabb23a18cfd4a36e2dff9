@@ -1,0 +1,30 @@
+plugins/oss-maintainer/skills/decisions/scripts/decisions.py
+  s_6183c03f25f1be::t_6c54d212b767c4 378-384
+  s_6183c03f25f1be::t_9453d9d4d197f1 18,46,354-359,361-365,367,432-433,691
+plugins/oss-maintainer/skills/decisions/SKILL.md
+  s_6183c03f25f1be::t_9453d9d4d197f1 73
+CHANGELOG.md
+  s_6183c03f25f1be::t_9453d9d4d197f1 10-20
+plugins/oss-maintainer/skills/decisions/references/format.md
+  s_6183c03f25f1be::t_9453d9d4d197f1 71,80-89
+tests/test_decisions.py
+  s_6183c03f25f1be::t_d7c405b55e2624 295-314,316-317,327-330
+  s_6183c03f25f1be::t_01900315944638 320-322,324-326
+  s_6183c03f25f1be::t_6c54d212b767c4 315,318-319,323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "69102ed209efc4fc24dabb23a18cfd4a36e2dff9",
+  "prompts": {},
+  "sessions": {
+    "s_6183c03f25f1be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "00871cac-c83c-46e2-9b4d-3f27d683d103",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Luis Novo <lfnovo@gmail.com>"
+    }
+  }
+}
