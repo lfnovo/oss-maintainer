@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Review a pull request as the maintainer, judging the diff against the project's own rules (agent docs, architecture, contribution guides) with existing AI reviews treated as hypotheses to verify, and report P0/P1/P2 findings for the maintainer to decide what to post. Use when the maintainer asks to review a PR or the open PR queue.
+description: Review a pull request as the maintainer, judging the diff against the project's own rules (agent docs, architecture, contribution guides) with existing AI reviews treated as hypotheses to verify, and report P0/P1/P2 findings, each non-blocking one with a proposed destination (quick fix, follow-up issue, discussion or drop), for the maintainer to decide what to post and file. Use when the maintainer asks to review a PR or the open PR queue.
 license: MIT
 disable-model-invocation: true
 ---
@@ -116,8 +116,12 @@ One block per PR:
 
 **Findings:**
 - [P0] <file:line — the problem and why>
-- [P1] …
+- [P1] <file:line — the problem and why>
+  Destination: <quick fix | follow-up issue | discussion | drop> — <why this one>
 - [P2] …
+  Destination: …
+
+**Drafts:** <for each follow-up issue or discussion proposed above: title, evidence, suggestion | none>
 
 <recommendation: what to post, which AI findings were confirmed or refuted, caveats>
 ```
@@ -125,6 +129,26 @@ One block per PR:
 - **P0** blocks merge: a real bug, a broken acceptance criterion, a security risk.
 - **P1** should be fixed; debatable whether in this PR or in a follow-up.
 - **P2** nice to have, style, polish.
+
+A problem the PR did not cause but exposes (a pre-existing bug, an inconsistency the change
+makes visible) is reported as a finding too, marked "pre-existing" and never blocking.
+
+**Every finding that does not block the merge gets a destination**, proposed in the report
+for the maintainer to accept or change, so that nothing the review found stays only in the
+session:
+
+- **quick fix**: on the PR branch, when it is small, inside the PR's scope and cheaper now
+  than later; done only on the maintainer's explicit request (see "Apply the decision");
+- **follow-up issue**: work for after this PR. The draft carries a title, the evidence with
+  permalinks to a commit (`blob/<sha>/<path>#L<n>`: the base commit for a pre-existing
+  problem; the merge commit, once it exists, for one that depends on the PR landing), and a
+  suggestion. It links back to the PR;
+- **discussion**: when the finding needs judgment before anyone implements, with a draft in
+  the same shape and the question to decide;
+- **drop**: not worth tracking, with the reason stated in the report.
+
+A P0 has no destination: it is fixed in this PR before merge. A finding that already has an
+open issue points to it instead of proposing a new one.
 
 A finding without an anchor (a project document, a sibling pattern, a demonstrable bug) is at
 most P2; a decision record is an anchor. No findings: say so explicitly and recommend
@@ -147,6 +171,12 @@ As the maintainer instructs (`references/github-recipes.md`):
   asking.
 - **Fix on the PR branch**, only on explicit request: check out the branch, fix, run the
   project's validator, push as a new commit (never force-push), reply in the thread.
+- **File the agreed follow-ups**: open each follow-up issue and discussion the maintainer
+  agreed, in `[comms].public_language`, from the draft as approved. One that depends on the
+  merge is opened after it, with permalinks to the merge commit. Link them in the review or
+  in a comment on the PR, and report their URLs; never create a missing label or
+  discussion category without asking. A dropped finding is recorded with its reason in the
+  review body or the session summary.
 - **Answer a wrong AI finding** with the rule it missed; when the reviewer keeps memory, that
   reply teaches it.
 - **Skip**: nothing to do, next PR.
@@ -156,7 +186,11 @@ As the maintainer instructs (`references/github-recipes.md`):
 - One PR at a time by default. When `[review].batch_approval = "allowed"`, the maintainer
   may approve a concrete reviewed set with every proposed text and effect visible.
 - Judge against the project's rules, not against preference.
-- Record the session summary (PRs reviewed, verdicts, recurring findings) in
+- The session ends with every non-blocking finding fixed, filed with its URL, waiting on the
+  merge with its draft, or dropped with a reason. A run that cannot ask leaves the
+  destinations and drafts in the report and files nothing.
+- Record the session summary (PRs reviewed, verdicts, recurring findings, follow-ups filed
+  or pending) in
   `.maintainer/state/runs/` when a profile exists.
 
 ## Error handling
