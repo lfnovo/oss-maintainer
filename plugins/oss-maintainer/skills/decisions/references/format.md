@@ -68,7 +68,7 @@ Both change an active decision; they differ in whether the choice changes.
 | When | the choice changes: the old rule would now be wrong | the choice stays; its wording is calibrated |
 | Examples | a rule reversed, dropped or replaced by a different one | scope narrowed or clarified to what it was meant to cover, an alternative or a consequence added, a link fixed |
 | Files | a new `D-NNN` with `supersedes`; the old one flips to `superseded`; `governed_by` moves | the same file, edited in place, still `active`; `governed_by` unchanged |
-| Declared by | the `supersedes` field | an `Amends: D-NNN` commit trailer and an **Amends** line in the PR ledger |
+| Declared by | the `supersedes` field | an `Amends: D-NNN` line in the commit message, and an **Amends** line in the PR ledger |
 
 The test is the code the rule judges. An amendment does not change the verdict on any change
 the decision was meant to cover: it removes a reading nobody intended (a rule about breaking
@@ -77,9 +77,16 @@ that followed the old wording would now break the rule, or code it forbade would
 it in a case the rule was meant to cover, it is a reversal, and a reversal is a supersede
 however small the diff. When in doubt, supersede.
 
-An amendment is written in a PR of its own or in the PR that needed it, declared in both
-places, and accepted by the maintainer like any decision. Git keeps the old wording; the
-file does not narrate the change ("previously this said...").
+An amendment is written in a PR of its own or in the PR that needed it, and declared twice,
+for two readers. `decisions.py check --base` reads the commit messages of the branch (or
+`--amends D-NNN`, for CI that reads the PR); either one is enough for the script. The
+**Amends** line in the PR ledger is for the reviewer, and the script never reads it.
+
+The declaration only turns the error into a warning; it is not approval, because a PR cannot
+grant authority to its own review. The guard is the `needs-judgment` label that an
+amendment carries (`pr-ledger.md`) and the maintainer's acceptance of the new wording, like
+any decision. Git keeps the old wording; the file does not narrate the change ("previously
+this said...").
 
 Something deliberately not built is an `active` decision whose rule is "we do not do X".
 There is no `proposed` or `pending` status: an undecided question is not a file.

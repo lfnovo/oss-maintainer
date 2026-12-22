@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `decisions.py check --base` with a ref that is not a commit in the clone (a typo, or a
+  shallow CI clone without the base) is an error. It used to pass silently, as if the
+  decisions directory had not existed at the base, so no active decision was checked.
+- `decisions.py check --base` reads an `Amends: D-NNN` line anywhere in a commit message,
+  not only in git's trailer block, so a blank line before `Co-Authored-By:` no longer hides
+  the declaration. The error for an undeclared edit names both ways to declare it, and a
+  failure to read `base..HEAD` says the declarations were not read. `format.md` says which
+  declaration the script reads and which the reviewer reads, and that the `needs-judgment`
+  label and the maintainer's acceptance, not the declaration, are the guard (review of #44).
+
 ## [0.7.0] - 2026-12-22
 
 ### Added
