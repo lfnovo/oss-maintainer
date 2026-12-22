@@ -64,7 +64,8 @@ errors). Fix what is small; a structural miss means going back to step 2.
 
 Fill the decision ledger of `decisions/references/pr-ledger.md`: **Follows** (with one line on
 how), **Contradicts** (only with the superseding decision in the same PR), **New** (each
-uncovered choice), and the proposed risk label. When the PR settles a design choice, it adds
+uncovered choice), **Amends** (only for an active decision edited in place, with the
+`Amends: D-NNN` commit trailer), and the proposed risk label. When the PR settles a design choice, it adds
 the decision file and the `features.json` link in the same PR, drafted with the `decisions`
 skill and approved by the maintainer, then `decisions.py check` and `index`.
 

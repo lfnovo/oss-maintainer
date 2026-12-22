@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `decisions` distinguishes **amend** from **supersede** (#43). A decision whose choice stays
+  but whose wording is calibrated (scope narrowed or clarified, an alternative or a
+  consequence added) is edited in place and stays active, instead of being replaced by a new
+  file. `decisions.py check --base` accepts the edit when a commit in `base..HEAD` carries an
+  `Amends: D-NNN` trailer or `--amends D-NNN` is passed, reports it as a warning, and still
+  errors on an undeclared edit or on an amended decision whose status changed. The PR ledger
+  gains an **Amends** line (labelled `needs-judgment`), and `review-pr` judges whether a
+  declared amendment is a calibration or a reversal in disguise, which must still be a
+  supersede.
+
 ## [0.6.0] - 2026-12-21
 
 ### Added

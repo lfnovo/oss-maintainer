@@ -9,7 +9,7 @@
     "skills": "plugins/oss-maintainer/skills",
     "index": ".agent-smith/index.json"
   },
-  "lastUpdated": "2026-12-16T20:21:57Z",
+  "lastUpdated": "2026-12-22T11:58:40Z",
   "components": [
     {
       "id": "skill:decisions",
@@ -17,7 +17,7 @@
       "name": "decisions",
       "plugin": "oss-maintainer",
       "canonicalPath": "plugins/oss-maintainer/skills/decisions/SKILL.md",
-      "description": "Read, write, supersede and check a repository's decision records (decisions/D-NNN-slug.md) and its feature map (features.json), and say which decisions a change follows, contradicts or adds. Use when a change touches a design choice, when writing or replacing a decision, when adopting decision records in a repository, or when auditing whether the code still follows them."
+      "description": "Read, write, supersede, amend and check a repository's decision records (decisions/D-NNN-slug.md) and its feature map (features.json), and say which decisions a change follows, contradicts or adds. Use when a change touches a design choice, when writing, amending or replacing a decision, when adopting decision records in a repository, or when auditing whether the code still follows them."
     },
     {
       "id": "script:decisions",

@@ -242,3 +242,53 @@ def test_immutability_against_base(clean: Path) -> None:
     code, result = check(clean, "--base", "HEAD")
     assert code == 1
     assert any("removed or renamed" in e for e in result["errors"])
+
+
+def test_amend_in_place_when_declared(clean: Path) -> None:
+    git(clean, "init", "-q")
+    git(clean, "add", ".")
+    git(clean, "commit", "-qm", "base")
+    git(clean, "branch", "base")
+
+    target = clean / "decisions" / "D-002-errors.md"
+    original = target.read_text()
+    target.write_text(original.replace("Follows", "Follows, for errors a caller can act on,"))
+
+    # undeclared: still an error
+    code, result = check(clean, "--base", "base")
+    assert code == 1
+    assert any("active at base and edited" in e for e in result["errors"])
+
+    # declared on the command line
+    code, result = check(clean, "--base", "base", "--amends", "D-002")
+    assert code == 0, result
+    assert any("amended in place" in w for w in result["warnings"])
+
+    # declared through a commit trailer
+    git(clean, "commit", "-qam", "docs: narrow D-002\n\nAmends: D-002")
+    code, result = check(clean, "--base", "base")
+    assert code == 0, result
+    assert any("D-002-errors.md: active at base and amended in place" in w for w in result["warnings"])
+
+    # a declaration for a decision that was not edited is a warning
+    code, result = check(clean, "--base", "base", "--amends", "D-001")
+    assert code == 0, result
+    assert any("D-001 is declared as amended" in w for w in result["warnings"])
+
+
+def test_amend_keeps_the_decision_active(clean: Path) -> None:
+    git(clean, "init", "-q")
+    git(clean, "add", ".")
+    git(clean, "commit", "-qm", "base")
+
+    target = clean / "decisions" / "D-002-errors.md"
+    edited = target.read_text().replace("Follows", "Extends").replace("status: active", "status: superseded")
+    target.write_text(edited)
+    name, text = decision(3, "errors-v2", "Clear errors v2", refines=["D-001"], supersedes=["D-002"])
+    (clean / "decisions" / name).write_text(text)
+    features = json.loads((clean / "features.json").read_text())
+    features["features"][0]["governed_by"] = ["D-003"]
+    (clean / "features.json").write_text(json.dumps(features))
+    code, result = check(clean, "--base", "HEAD", "--amends", "D-002")
+    assert code == 1
+    assert any("an amended decision stays active" in e for e in result["errors"])

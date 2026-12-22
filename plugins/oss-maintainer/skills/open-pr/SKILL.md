@@ -49,7 +49,8 @@ The description follows the repository's PR template when there is one, and othe
 the problem, the resulting behaviour, the **decision ledger**, and the validation that
 really ran. The ledger and the risk label follow `decisions/references/pr-ledger.md` from the
 `decisions` skill: Follows (with how), Contradicts (only alongside a superseding decision),
-New (every choice no decision covers). When the repository has no decision records, say so
+New (every choice no decision covers), Amends (an active decision calibrated in place, with
+the `Amends: D-NNN` trailer in the commit). When the repository has no decision records, say so
 in one line instead of a ledger.
 
 Attribution follows `[comms].agent_attribution`: with `none` (the default), no

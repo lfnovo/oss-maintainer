@@ -2,7 +2,8 @@
 """Check, index and walk a repository's decision records and feature map.
 
 Usage:
-  decisions.py check  [--root PATH] [--dir DIR] [--features FILE] [--base REF] [--json]
+  decisions.py check  [--root PATH] [--dir DIR] [--features FILE] [--base REF]
+                      [--amends ID ...] [--json]
   decisions.py index  [--root PATH] [--dir DIR] [--features FILE] [--check | --stdout]
   decisions.py impact ID [ID ...] [--root PATH] [--dir DIR] [--features FILE] [--json]
 
@@ -13,8 +14,10 @@ place where decisions and features are linked. See ../references/format.md.
 
 check   validates the format, the links between decisions, the feature map's
         references and, with --base, that no active decision changed except to
-        become superseded. Exit 0 when clean, 1 when an error was found, 2 when
-        the input cannot be read.
+        become superseded, or to be amended in place when the change declares it
+        (an `Amends: D-NNN` trailer in a commit of base..HEAD, or --amends).
+        Exit 0 when clean, 1 when an error was found, 2 when the input cannot
+        be read.
 index   writes <dir>/INDEX.md, generated from the files; --check only reports
         whether it is stale (exit 1), --stdout prints it.
 impact  for a decision id, lists the decisions that refine it (transitively) and
@@ -346,9 +349,27 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
 
 
+def declared_amends(root: Path, base: str, report: Report) -> set[str]:
+    """Decision ids named in `Amends:` trailers of the commits in base..HEAD."""
+    log = git(
+        root, "log", "--format=%(trailers:key=Amends,valueonly,separator=%x2C)", f"{base}..HEAD"
+    )
+    if log.returncode != 0:
+        report.warn("--base", f"cannot read the commits in {base}..HEAD: {log.stderr.strip()}")
+        return set()
+    return set(MENTION_RE.findall(log.stdout))
+
+
 def check_immutability(
-    root: Path, directory: Path, decisions: dict[str, Decision], base: str, report: Report
+    root: Path,
+    directory: Path,
+    decisions: dict[str, Decision],
+    base: str,
+    amends: set[str],
+    report: Report,
 ) -> None:
+    amends = amends | declared_amends(root, base, report)
+    edited: set[str] = set()
     rel = directory.resolve().relative_to(root.resolve()).as_posix()
     listing = git(root, "ls-tree", "--name-only", f"{base}:{rel}")
     if listing.returncode != 0:
@@ -373,12 +394,31 @@ def check_immutability(
         flipped = re.sub(
             r"^status:\s*active\b", "status: superseded", old_raw, count=1, flags=re.M
         )
-        if new.raw != flipped:
+        if new.raw == flipped:
+            continue
+        edited.add(new.id)
+        if new.id in amends and new.status == "active":
+            report.warn(
+                name,
+                f"active at {base} and amended in place, as declared; a reviewer confirms the "
+                "edit calibrates the same choice and does not reverse it",
+            )
+        elif new.id in amends:
+            report.error(
+                name,
+                f"active at {base}, declared as amended, and its status changed; an amended "
+                "decision stays active (to replace it, flip only its status and write a new "
+                "decision that supersedes it)",
+            )
+        else:
             report.error(
                 name,
                 f"active at {base} and edited; the only change an active decision takes is "
-                "status: superseded (write a new decision that supersedes it)",
+                "status: superseded (write a new decision that supersedes it), unless the change "
+                "declares it amends the decision (an `Amends: D-NNN` commit trailer)",
             )
+    for target in sorted(amends - edited):
+        report.warn("--amends", f"{target} is declared as amended but no active decision with that id was edited")
 
 
 def run_check(args, root: Path, directory: Path, features_path: Path) -> int:
@@ -392,7 +432,9 @@ def run_check(args, root: Path, directory: Path, features_path: Path) -> int:
     check_body(decisions, directory, report)
     check_features(features, decisions, root, features_path, report)
     if args.base:
-        check_immutability(root, directory, decisions, args.base, report)
+        check_immutability(root, directory, decisions, args.base, set(args.amends), report)
+    elif args.amends:
+        report.warn("--amends", "has no effect without --base")
     index_path = directory / INDEX_NAME
     if index_path.exists() and index_path.read_text(encoding="utf-8") != render_index(
         decisions, features
@@ -625,6 +667,14 @@ def main(argv: list[str]) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     check = sub.add_parser("check", parents=[common], help="validate decisions and the feature map")
     check.add_argument("--base", help="git ref; active decisions at it must be unchanged")
+    check.add_argument(
+        "--amends",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="with --base, an active decision this change amends in place (repeatable); "
+        "same as an `Amends: ID` trailer in a commit of base..HEAD",
+    )
     check.add_argument("--json", action="store_true")
     index = sub.add_parser("index", parents=[common], help="generate INDEX.md")
     mode = index.add_mutually_exclusive_group()
