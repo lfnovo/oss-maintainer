@@ -1,0 +1,31 @@
+plugins/oss-maintainer/.claude-plugin/plugin.json
+  s_1e98c355015d96::t_58380e47a9a00f 3
+plugins/oss-maintainer/.codex-plugin/plugin.json
+  s_1e98c355015d96::t_58380e47a9a00f 3
+.agents/plugins/marketplace.json
+  s_1e98c355015d96::t_58380e47a9a00f 16
+CHANGELOG.md
+  s_1e98c355015d96::t_58380e47a9a00f 10-20
+.agent-smith/index.json
+  s_1e98c355015d96::t_58380e47a9a00f 12,172
+README.md
+  s_1e98c355015d96::t_58380e47a9a00f 51
+.claude-plugin/marketplace.json
+  s_1e98c355015d96::t_58380e47a9a00f 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bbd97d844de38896e7ef28b971a0acfefd46df8c",
+  "prompts": {},
+  "sessions": {
+    "s_1e98c355015d96": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5dfaa556-77f7-4edd-90bb-b3bdb8b12ed9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Luis Novo <lfnovo@gmail.com>"
+    }
+  }
+}
