@@ -1,0 +1,25 @@
+plugins/oss-maintainer/skills/review-pr/references/github-recipes.md
+  s_1e98c355015d96::t_4041f8f19c6e2f 54-93
+plugins/oss-maintainer/skills/review-pr/SKILL.md
+  s_1e98c355015d96::t_ebe60d26c23bf9 119-120,122-124,133-151
+  s_1e98c355015d96::t_6d352b95e99209 3
+  s_1e98c355015d96::t_9910a1f91ad585 189-193
+  s_1e98c355015d96::t_81f890c550240b 174-179
+  s_1e98c355015d96::t_ba238be8b3c761 152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "643705a795ff65b08023c279215b80341e2d4174",
+  "prompts": {},
+  "sessions": {
+    "s_1e98c355015d96": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5dfaa556-77f7-4edd-90bb-b3bdb8b12ed9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Luis Novo <lfnovo@gmail.com>"
+    }
+  }
+}
