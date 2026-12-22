@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-22
+
+### Added
+- `review-pr` proposes a destination for every finding that does not block the merge (#45):
+  a quick fix on the PR branch, a follow-up issue, a discussion, or drop with a reason. The
+  report carries a draft for each proposed issue or discussion (title, evidence with
+  permalinks to the base or merge commit, suggestion), and problems the PR exposes but did
+  not cause are reported as pre-existing findings. Applying the decision now includes filing
+  the agreed follow-ups, opening the ones that depend on the merge after it, and linking
+  their URLs on the PR, so nothing the review found stays only in the session.
+
 ### Fixed
 - `decisions.py check --base` with a ref that is not a commit in the clone (a typo, or a
   shallow CI clone without the base) is an error. It used to pass silently, as if the

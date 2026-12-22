@@ -51,6 +51,46 @@ Inline comments per file and line need the API:
 `gh api repos/<owner>/<repo>/pulls/<n>/reviews -f event=COMMENT -F comments=@<json array>`.
 For a few findings, `file:line` references in the review body are enough.
 
+## File the agreed follow-ups
+
+Permalinks in a draft point to a commit, never to a branch, so they stay valid after the
+merge:
+
+```bash
+gh pr view <n> --json baseRefOid,mergeCommit --jq '{base: .baseRefOid, merge: .mergeCommit.oid}'
+# https://github.com/<owner>/<repo>/blob/<sha>/<path>#L<start>-L<end>
+```
+
+Before opening one, check that it does not already exist:
+
+```bash
+gh issue list --state open --search "<key words> in:title,body" --json number,title,url
+```
+
+A follow-up issue, from the approved draft (the body ends with `Found in the review of #<n>.`):
+
+```bash
+gh issue create --title "<title>" --body-file <scratch file>
+```
+
+A follow-up discussion needs the repository id and the category id; `[discussions].categories`
+in the profile maps names to ids when it exists:
+
+```bash
+gh api graphql -f query='query($o: String!, $r: String!) { repository(owner: $o, name: $r) {
+  id discussionCategories(first: 25) { nodes { id name } } } }' -f o=<owner> -f r=<repo>
+gh api graphql -f query='mutation($repo: ID!, $cat: ID!, $title: String!, $body: String!) {
+  createDiscussion(input: {repositoryId: $repo, categoryId: $cat, title: $title, body: $body}) {
+  discussion { url } } }' -f repo="<repository id>" -f cat="<category id>" -f title="<title>" \
+  -F body=@<scratch file>
+```
+
+Then list what was filed on the PR, so the trail survives the session:
+
+```bash
+gh pr comment <n> --body-file <follow-ups with their URLs, and dropped findings with reasons>
+```
+
 ## CI details
 
 ```bash
