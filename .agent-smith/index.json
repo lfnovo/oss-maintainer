@@ -9,7 +9,7 @@
     "skills": "plugins/oss-maintainer/skills",
     "index": ".agent-smith/index.json"
   },
-  "lastUpdated": "2026-12-22T11:58:40Z",
+  "lastUpdated": "2026-12-22T16:53:19Z",
   "components": [
     {
       "id": "skill:decisions",
@@ -169,7 +169,7 @@
       "name": "review-pr",
       "plugin": "oss-maintainer",
       "canonicalPath": "plugins/oss-maintainer/skills/review-pr/SKILL.md",
-      "description": "Review a pull request as the maintainer, judging the diff against the project's own rules (agent docs, architecture, contribution guides) with existing AI reviews treated as hypotheses to verify, and report P0/P1/P2 findings for the maintainer to decide what to post. Use when the maintainer asks to review a PR or the open PR queue."
+      "description": "Review a pull request as the maintainer, judging the diff against the project's own rules (agent docs, architecture, contribution guides) with existing AI reviews treated as hypotheses to verify, and report P0/P1/P2 findings, each non-blocking one with a proposed destination (quick fix, follow-up issue, discussion or drop), for the maintainer to decide what to post and file. Use when the maintainer asks to review a PR or the open PR queue."
     },
     {
       "id": "policy:review-pr:user-invoked",
