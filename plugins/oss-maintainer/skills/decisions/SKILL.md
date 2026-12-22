@@ -1,6 +1,6 @@
 ---
 name: decisions
-description: Read, write, supersede and check a repository's decision records (decisions/D-NNN-slug.md) and its feature map (features.json), and say which decisions a change follows, contradicts or adds. Use when a change touches a design choice, when writing or replacing a decision, when adopting decision records in a repository, or when auditing whether the code still follows them.
+description: Read, write, supersede, amend and check a repository's decision records (decisions/D-NNN-slug.md) and its feature map (features.json), and say which decisions a change follows, contradicts or adds. Use when a change touches a design choice, when writing, amending or replacing a decision, when adopting decision records in a repository, or when auditing whether the code still follows them.
 license: MIT
 compatibility: Python 3.11+ for the bundled script
 ---
@@ -43,9 +43,15 @@ A choice that is not settled is not a file. Route it by its state (`references/f
 - **Write** a new decision: in the PR that makes the choice, while the context is loaded.
   Next free number, the template in `references/format.md`, links only to decisions that
   already exist, and `features.json` updated in the same PR. Then run `check` and `index`.
-- **Supersede**: never edit an active decision. Write a new file that lists the old one in
-  `supersedes`; the only edit the old file takes is `status: superseded`. Move every
-  `governed_by` that named the old id to the new one.
+- **Supersede** when the choice changes: the old rule would now be wrong. Write a new file
+  that lists the old one in `supersedes`; the only edit the old file takes is
+  `status: superseded`. Move every `governed_by` that named the old id to the new one.
+- **Amend** when the choice stays and only its wording is calibrated: the scope narrowed or
+  clarified, an alternative or a consequence added. Edit the file in place, keep it
+  `active`, and declare it: an `Amends: D-NNN` trailer in the commit, and an **Amends** line
+  in the PR ledger. Git keeps the history. If code the old wording allowed would now break
+  the rule, or code it forbade would now follow it in a case the rule was meant to cover,
+  it is a reversal: supersede it. `references/format.md`, "Amend or supersede".
 - **Adopt** decision records in a repository that has none: `references/adoption.md`.
 - **Audit** whether the code still follows the active decisions: `references/audit.md`.
 
@@ -55,7 +61,7 @@ A choice that is not settled is not a file. Route it by its state (`references/f
 Whether the code follows a decision is judgment; the script never guesses it.
 
 ```bash
-python3 scripts/decisions.py check  --root <repo> [--base origin/main]   # format, links, map, immutability
+python3 scripts/decisions.py check  --root <repo> [--base origin/main] [--amends D-NNN]   # format, links, map, immutability
 python3 scripts/decisions.py index  --root <repo> [--check]              # regenerate INDEX.md
 python3 scripts/decisions.py impact --root <repo> D-004 chat.streaming   # walk the graph
 ```
@@ -63,8 +69,12 @@ python3 scripts/decisions.py impact --root <repo> D-004 chat.streaming   # walk 
 `check` errors (exit 1) are things a PR must fix: malformed front matter, a link to a missing
 or newer decision, a superseded decision without a replacement or the reverse, `governed_by`
 naming a missing or superseded decision, a broken feature tree, a stale `INDEX.md`, and, with
-`--base`, an active decision edited or removed. Warnings are for a person to weigh: a mention
-without a link, a heading that drifted from the title, a decision that governs no feature.
+`--base`, an active decision removed, or edited without being declared as amended. An
+amendment is declared by an `Amends: D-NNN` trailer in a commit of `base..HEAD`, or by
+`--amends D-NNN` (before committing, or when CI reads it from the PR). Warnings are for a
+person to weigh: a mention without a link, a heading that drifted from the title, a decision
+that governs no feature, a declared amendment (to confirm it calibrates the choice and does
+not reverse it).
 Pass `--dir` and `--features` when the profile moves them.
 
 Run `check --base <target branch>` before proposing any change that touches `decisions/` or
@@ -100,12 +110,13 @@ Run `check --base <target branch>` before proposing any change that touches `dec
   lost. If there is none, say so; it may be a sign the item is a convention.
 - **Small.** Half a page. Context, Decision, Alternatives considered, Consequences.
 - **Draft, then ask.** An agent drafts decisions; a person accepts them. Never mark a
-  decision active, supersede one or change `governed_by` on your own authority: present the
+  decision active, supersede or amend one, or change `governed_by` on your own authority: present the
   file and the diff and wait for the maintainer's answer.
 
 ## Constraints
 
-- Decisions are immutable once active, and never deleted.
+- Decisions are immutable once active, and never deleted. The one in-place edit is a declared
+  amendment that calibrates the same choice; a changed choice is a superseding file.
 - Links between decisions point back only; the newer file carries the link.
 - A decision file never links to features and never enumerates them; `features.json` never
   holds rules.

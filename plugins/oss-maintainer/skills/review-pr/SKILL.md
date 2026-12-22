@@ -79,8 +79,13 @@ harness supports them, then consolidate; never skip files silently, and say what
   refactor that changes no choice contradict it; does the code already contradict it without
   the PR saying so. Every id the PR cites
   must exist (`decisions.py impact <ids>` exits 1 on an unknown one). When the PR touches
-  `decisions/` or `features.json`, run `decisions.py check --base <base branch>`: an edited
-  active decision or a broken link is a P0. An undeclared contradiction is a P0; an
+  `decisions/` or `features.json`, run `decisions.py check --base <base branch>` (with
+  `--amends <id>` for each **Amends** line in the ledger, when the commits do not carry the
+  trailer): an undeclared edit to an active decision or a broken link is a P0. A declared
+  amendment is judged as text: does it calibrate the same choice, or is it a reversal in
+  disguise (code that followed the old wording would now break it, or code it forbade would
+  now follow it in a case it was meant to cover)? A reversal is a P0 until it becomes a
+  superseding decision (`decisions/references/format.md`, "Amend or supersede"). An undeclared contradiction is a P0; an
   undeclared new choice is at least a P1 until the maintainer decides it. Without decision
   records, judge against the principles in the architecture documents instead.
 - **Architectural consistency**: does it respect the traps in the agent documents and the

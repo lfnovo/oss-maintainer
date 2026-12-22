@@ -10,8 +10,10 @@ project is; these files say what it should be, and why.
 - `../features.json`: what the product does, as a tree; each feature lists the decisions
   that govern it in `governed_by`. It is the only place decisions and features are linked.
 
-Rules: a decision is written in the PR that makes the choice; once active it is never
-edited (a new file supersedes it, and the old one only flips its status); links point back
+Rules: a decision is written in the PR that makes the choice; once active its choice is never
+edited (a new file supersedes it, and the old one only flips its status), and its wording is
+only calibrated in place when the PR declares it amends it (an `Amends: D-NNN` commit
+trailer); links point back
 to decisions that already exist; files stay true for as long as they are active.
 
 A decision is a product principle, written as the invariant: no function names, file names

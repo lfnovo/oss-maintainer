@@ -40,8 +40,10 @@ and in which PR), no feature list (the link lives in `features.json`).
 
 1. **One layer.** No split into strategy, architecture and product decisions.
 2. **Git keeps the when and the where.** The commit that adds the file says when and which PR.
-3. **Immutable once active.** Changing your mind is a new file with `supersedes`; the old one
-   only flips to `status: superseded`. `decisions.py check --base` enforces it.
+3. **Immutable once active, except a declared amendment.** Changing your mind is a new file
+   with `supersedes`; the old one only flips to `status: superseded`. Calibrating the wording
+   of the same choice is an amendment, edited in place and declared (see "Amend or
+   supersede"). `decisions.py check --base` enforces both.
 4. **Written in the PR that makes the choice**, while the context is loaded.
 5. **Links point back, never forward.** The newer decision carries the link; the reverse view
    ("refined by", "superseded by") is derived by the script, so a link cannot go stale.
@@ -56,6 +58,28 @@ and in which PR), no feature list (the link lives in `features.json`).
 |---|---|
 | `active` | In force. Code must follow it. |
 | `superseded` | Replaced; the replacement points back to it through `supersedes`. |
+
+## Amend or supersede
+
+Both change an active decision; they differ in whether the choice changes.
+
+| | Supersede | Amend |
+|---|---|---|
+| When | the choice changes: the old rule would now be wrong | the choice stays; its wording is calibrated |
+| Examples | a rule reversed, dropped or replaced by a different one | scope narrowed or clarified to what it was meant to cover, an alternative or a consequence added, a link fixed |
+| Files | a new `D-NNN` with `supersedes`; the old one flips to `superseded`; `governed_by` moves | the same file, edited in place, still `active`; `governed_by` unchanged |
+| Declared by | the `supersedes` field | an `Amends: D-NNN` commit trailer and an **Amends** line in the PR ledger |
+
+The test is the code the rule judges. An amendment does not change the verdict on any change
+the decision was meant to cover: it removes a reading nobody intended (a rule about breaking
+applications worded so broadly that it also caught log output), or it adds context. If code
+that followed the old wording would now break the rule, or code it forbade would now follow
+it in a case the rule was meant to cover, it is a reversal, and a reversal is a supersede
+however small the diff. When in doubt, supersede.
+
+An amendment is written in a PR of its own or in the PR that needed it, declared in both
+places, and accepted by the maintainer like any decision. Git keeps the old wording; the
+file does not narrate the change ("previously this said...").
 
 Something deliberately not built is an `active` decision whose rule is "we do not do X".
 There is no `proposed` or `pending` status: an undecided question is not a file.

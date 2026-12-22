@@ -23,6 +23,10 @@ the PR (the `develop` and `open-pr` skills fill it), and checked by whoever revi
   a contradiction found in review costs far more than one declared.
 - **New**: a choice that no decision covers. A person decides what it becomes: revert it,
   accept it as an implementation detail, or write a decision in the same PR.
+- **Amends** D-NNN (only when the PR edits an active decision in place): one line on what
+  the wording now says and why the choice is the same (`format.md`, "Amend or supersede").
+  The commit carries the matching `Amends: D-NNN` trailer, so `decisions.py check --base`
+  accepts the edit.
 
 Find the candidates with `decisions.py impact <feature-id>` for each feature the change
 touches. Cite only ids that exist; `review-pr` checks them with the script.
@@ -48,7 +52,7 @@ The ledger decides the label, so the maintainer knows where to spend judgment:
 | Label (canonical) | When | Meaning for the reviewer |
 |---|---|---|
 | `low-risk` | only **Follows**, nothing contradicted, nothing new | check the claims and the code; the direction is settled |
-| `needs-judgment` | at least one **New** (a new feature always counts) | a person must decide the new choice before merge |
+| `needs-judgment` | at least one **New** (a new feature always counts), or an **Amends** | a person must decide the new choice, or confirm the amendment is not a reversal, before merge |
 | `breaks-decision` | a **Contradicts** without a superseding decision in the PR | do not merge until the decision changes first |
 
 A PR that contradicts a decision *and* adds the superseding file is `needs-judgment`: the new
