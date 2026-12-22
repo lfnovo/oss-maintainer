@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-22
+
 ### Added
 - `decisions` distinguishes **amend** from **supersede** (#43). A decision whose choice stays
   but whose wording is calibrated (scope narrowed or clarified, an alternative or a
