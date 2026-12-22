@@ -70,7 +70,7 @@ python3 scripts/decisions.py impact --root <repo> D-004 chat.streaming   # walk 
 or newer decision, a superseded decision without a replacement or the reverse, `governed_by`
 naming a missing or superseded decision, a broken feature tree, a stale `INDEX.md`, and, with
 `--base`, an active decision removed, or edited without being declared as amended. An
-amendment is declared by an `Amends: D-NNN` trailer in a commit of `base..HEAD`, or by
+amendment is declared by an `Amends: D-NNN` line in a commit message of `base..HEAD`, or by
 `--amends D-NNN` (before committing, or when CI reads it from the PR). Warnings are for a
 person to weigh: a mention without a link, a heading that drifted from the title, a decision
 that governs no feature, a declared amendment (to confirm it calibrates the choice and does

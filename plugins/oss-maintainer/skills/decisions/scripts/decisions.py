@@ -15,7 +15,7 @@ place where decisions and features are linked. See ../references/format.md.
 check   validates the format, the links between decisions, the feature map's
         references and, with --base, that no active decision changed except to
         become superseded, or to be amended in place when the change declares it
-        (an `Amends: D-NNN` trailer in a commit of base..HEAD, or --amends).
+        (an `Amends: D-NNN` line in a commit message of base..HEAD, or --amends).
         Exit 0 when clean, 1 when an error was found, 2 when the input cannot
         be read.
 index   writes <dir>/INDEX.md, generated from the files; --check only reports
@@ -43,6 +43,7 @@ from pathlib import Path
 FILE_RE = re.compile(r"^(D-\d{3,})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 ID_RE = re.compile(r"^D-\d{3,}$")
 MENTION_RE = re.compile(r"\bD-\d{3,}\b")
+AMENDS_RE = re.compile(r"^[ \t]*amends:(.*)$", re.I | re.M)
 LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
 FIELDS = ("id", "title", "status", "refines", "pairs_with", "supersedes")
 LINK_FIELDS = ("refines", "pairs_with", "supersedes")
@@ -350,14 +351,20 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def declared_amends(root: Path, base: str, report: Report) -> set[str]:
-    """Decision ids named in `Amends:` trailers of the commits in base..HEAD."""
-    log = git(
-        root, "log", "--format=%(trailers:key=Amends,valueonly,separator=%x2C)", f"{base}..HEAD"
-    )
+    """Decision ids named on `Amends:` lines of the commit messages in base..HEAD.
+
+    Any line of the message counts, not only git's trailer block (the last paragraph), so
+    a blank line before other trailers does not hide the declaration.
+    """
+    log = git(root, "log", "--format=%B", f"{base}..HEAD")
     if log.returncode != 0:
-        report.warn("--base", f"cannot read the commits in {base}..HEAD: {log.stderr.strip()}")
+        report.warn(
+            "--base",
+            f"cannot read the commits in {base}..HEAD ({log.stderr.strip()}); "
+            "`Amends:` lines were not read, pass --amends instead",
+        )
         return set()
-    return set(MENTION_RE.findall(log.stdout))
+    return {i for value in AMENDS_RE.findall(log.stdout) for i in MENTION_RE.findall(value)}
 
 
 def check_immutability(
@@ -368,6 +375,13 @@ def check_immutability(
     amends: set[str],
     report: Report,
 ) -> None:
+    if git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}").returncode != 0:
+        report.error(
+            "--base",
+            f"{base} is not a commit here (fetch it, or deepen a shallow clone); "
+            "active decisions were not checked",
+        )
+        return
     amends = amends | declared_amends(root, base, report)
     edited: set[str] = set()
     rel = directory.resolve().relative_to(root.resolve()).as_posix()
@@ -415,7 +429,8 @@ def check_immutability(
                 name,
                 f"active at {base} and edited; the only change an active decision takes is "
                 "status: superseded (write a new decision that supersedes it), unless the change "
-                "declares it amends the decision (an `Amends: D-NNN` commit trailer)",
+                "declares it amends the decision (an `Amends: D-NNN` line in a commit message of "
+                f"{base}..HEAD, or --amends D-NNN)",
             )
     for target in sorted(amends - edited):
         report.warn("--amends", f"{target} is declared as amended but no active decision with that id was edited")
@@ -673,7 +688,7 @@ def main(argv: list[str]) -> int:
         default=[],
         metavar="ID",
         help="with --base, an active decision this change amends in place (repeatable); "
-        "same as an `Amends: ID` trailer in a commit of base..HEAD",
+        "same as an `Amends: ID` line in a commit message of base..HEAD",
     )
     check.add_argument("--json", action="store_true")
     index = sub.add_parser("index", parents=[common], help="generate INDEX.md")

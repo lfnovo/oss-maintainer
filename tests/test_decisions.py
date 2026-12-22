@@ -292,3 +292,39 @@ def test_amend_keeps_the_decision_active(clean: Path) -> None:
     code, result = check(clean, "--base", "HEAD", "--amends", "D-002")
     assert code == 1
     assert any("an amended decision stays active" in e for e in result["errors"])
+
+
+def test_amends_line_outside_the_trailer_block(clean: Path) -> None:
+    git(clean, "init", "-q")
+    git(clean, "add", ".")
+    git(clean, "commit", "-qm", "base")
+    git(clean, "branch", "base")
+    target = clean / "decisions" / "D-002-errors.md"
+    target.write_text(target.read_text().replace("Follows", "Follows, for errors a caller can act on,"))
+    # a blank line separates Amends from the trailer block, so git's trailer parser misses it
+    git(clean, "commit", "-qam", "docs: narrow D-002\n\nAmends: D-002\n\nCo-Authored-By: someone <s@x>")
+    code, result = check(clean, "--base", "base")
+    assert code == 0, result
+    assert any("amended in place" in w for w in result["warnings"])
+
+
+def test_unreadable_base_and_amends_without_base(clean: Path) -> None:
+    git(clean, "init", "-q")
+    git(clean, "add", ".")
+    git(clean, "commit", "-qm", "base")
+    # an unknown base is an error, never a silent pass
+    code, result = check(clean, "--base", "no-such-ref")
+    assert code == 1
+    assert any("no-such-ref is not a commit here" in e for e in result["errors"])
+
+    # the base exists but base..HEAD cannot be read (HEAD has no commit yet): the files are
+    # still compared, and the warning says the declarations were not read
+    git(clean, "branch", "base")
+    git(clean, "checkout", "-q", "--orphan", "other")
+    code, result = check(clean, "--base", "base")
+    assert code == 0, result
+    assert any("`Amends:` lines were not read" in w for w in result["warnings"])
+
+    code, result = check(clean, "--amends", "D-002")
+    assert code == 0, result
+    assert any("has no effect without --base" in w for w in result["warnings"])
