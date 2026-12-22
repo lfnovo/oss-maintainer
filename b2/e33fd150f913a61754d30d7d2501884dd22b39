@@ -1,0 +1,45 @@
+plugins/oss-maintainer/skills/open-pr/SKILL.md
+  s_6183c03f25f1be::t_f143f8f7628aac 52-53
+plugins/oss-maintainer/skills/decisions/SKILL.md
+  s_6183c03f25f1be::t_762193f24091f2 3
+  s_6183c03f25f1be::t_f143f8f7628aac 46-54,64,72-77,113,118-119
+plugins/oss-maintainer/skills/review-pr/SKILL.md
+  s_6183c03f25f1be::t_f143f8f7628aac 82-88
+plugins/oss-maintainer/skills/decisions/references/pr-ledger.md
+  s_6183c03f25f1be::t_f143f8f7628aac 26-29,55
+plugins/oss-maintainer/skills/decisions/agents/openai.yaml
+  s_6183c03f25f1be::t_f143f8f7628aac 3
+tests/test_decisions.py
+  s_6183c03f25f1be::t_85cf3958f332a1 245-294
+CHANGELOG.md
+  s_6183c03f25f1be::t_f143f8f7628aac 10-20
+plugins/oss-maintainer/skills/decisions/scripts/decisions.py
+  s_6183c03f25f1be::t_2730529f222dec 5-6,17-20,352-362,364-369,371-372,397-413,417-418,420-421,435-437,670-677
+plugins/oss-maintainer/skills/decisions/references/format.md
+  s_6183c03f25f1be::t_f143f8f7628aac 43-46,62-82
+  s_6183c03f25f1be::t_66c772ebc04e0e 83
+.agent-smith/index.json
+  s_6183c03f25f1be::t_762193f24091f2 12,20
+plugins/oss-maintainer/skills/init/templates/decisions/README.md
+  s_6183c03f25f1be::t_f143f8f7628aac 13-16
+plugins/oss-maintainer/skills/develop/SKILL.md
+  s_6183c03f25f1be::t_f143f8f7628aac 67-68
+plugins/oss-maintainer/skills/design/SKILL.md
+  s_6183c03f25f1be::t_f143f8f7628aac 45-47,76-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b2e33fd150f913a61754d30d7d2501884dd22b39",
+  "prompts": {},
+  "sessions": {
+    "s_6183c03f25f1be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "00871cac-c83c-46e2-9b4d-3f27d683d103",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Luis Novo <lfnovo@gmail.com>"
+    }
+  }
+}
