@@ -19,6 +19,7 @@ that hold a copy of `decisions.py` or the Cubic template get the new version wit
 - `decisions.py impact` reports broken links between records and features and exits 1.
 - The Cubic template no longer ignores `CHANGELOG.md`, which `REVIEW.md` asks reviewers to
   check. `check_standard.py` marks a configuration that still ignores it as outdated.
+- `decisions.py` passes a type check, so a repository that runs `mypy .` in CI can hold the copy.
 
 ## [0.9.2] - 2026-12-25
 

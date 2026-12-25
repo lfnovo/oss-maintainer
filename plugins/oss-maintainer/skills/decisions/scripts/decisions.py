@@ -178,8 +178,8 @@ def load_decisions(directory: Path, report: Report) -> dict[str, Decision]:
             continue
         raw = read_text(path)
         data, body, problem = parse_front_matter(raw)
-        if problem:
-            report.error(where, problem)
+        if data is None:
+            report.error(where, problem or "front matter could not be read")
             continue
         decision = Decision(path=path, body=body, raw=raw)
         unknown = sorted(set(data) - set(FIELDS))
@@ -346,9 +346,9 @@ def check_body(decisions: dict[str, Decision], directory: Path, report: Report) 
             if target.startswith(("http://", "https://", "#", "mailto:")):
                 continue
             target_path = (directory / target.split("#", 1)[0]).resolve()
-            name = target_path.name
-            if FILE_RE.match(name):
-                linked_ids.add(FILE_RE.match(name).group(1))
+            match = FILE_RE.match(target_path.name)
+            if match:
+                linked_ids.add(match.group(1))
                 if not target_path.exists():
                     report.error(where, f"links to {target}, which does not exist")
         stripped = LINK_RE.sub("", decision.body)
@@ -632,9 +632,9 @@ def run_index(args, root: Path, directory: Path, features_path: Path) -> int:
 
 def descendants(features: dict | None, feature_id: str) -> list[str]:
     nodes = feature_nodes(features)
-    children: dict[str, list[str]] = {}
+    children: dict[str | None, list[str]] = {}
     for node in nodes:
-        children.setdefault(node.get("parent"), []).append(node.get("id"))
+        children.setdefault(node.get("parent"), []).append(node["id"])
     out, stack = [], list(children.get(feature_id, []))
     while stack:
         current = stack.pop(0)
@@ -688,7 +688,7 @@ def feature_impact(feature_id: str, decisions: dict[str, Decision], features: di
     by_id = {n.get("id"): n for n in feature_nodes(features)}
     node = by_id[feature_id]
     own = list(node["governed_by"])
-    inherited = []
+    inherited: list[tuple[str, str]] = []
     for ancestor in ancestors(features, feature_id):
         for target in by_id.get(ancestor, {}).get("governed_by", []):
             if target not in own and target not in [i for i, _ in inherited]:
