@@ -41,6 +41,9 @@ SHARED = re.compile(r"(<!-- shared\b[^>]*-->\n)(.*?)(<!-- /shared -->)", re.S)
 HEADING = re.compile(r"^#{1,6} +(.+?)\s*$", re.M)
 # Characters. The first three are guidance; past the last one, a review bot stops reading.
 SIZES = {"AGENTS.md": 4_000, "ARCHITECTURE.md": 9_000, "CONTRIBUTING.md": 7_000, "REVIEW.md": 10_000}
+# The runbook is guidance too: past it, the file usually repeats the profile or the `release` skill.
+RUNBOOK, RUNBOOK_SIZE = ".maintainer/release/runbook.md", 5_000
+MATRIX = ".maintainer/release/test-matrix.md"
 RETIRED = {
     ".maintainer/profile.local.toml": "no longer read; move what is still needed to profile.toml",
     ".maintainer/state": "no longer written; release evidence lives on the release PR",
@@ -77,6 +80,16 @@ def shared_blocks(text: str) -> dict[str, tuple[int, int, str]]:
         headings = HEADING.findall(text[: match.start()])
         blocks[headings[-1] if headings else ""] = (*match.span(2), match.group(2))
     return blocks
+
+
+def table_headers(text: str) -> list[list[str]]:
+    """The header cells of every table in the text, in lower case."""
+    lines = [line.strip() for line in text.splitlines()]
+    return [
+        [cell.strip().lower() for cell in head.strip("|").split("|")]
+        for head, rule in zip(lines, lines[1:])
+        if head.startswith("|") and re.fullmatch(r"\|(\s*:?-+:?\s*\|)+", rule)
+    ]
 
 
 class Check:
@@ -226,6 +239,7 @@ class Check:
 
     def maintainer(self) -> None:
         self.add(".maintainer/profile.toml", "ok" if self.profile else "missing")
+        self.release_files()
         ignored = self.root / ".gitignore"
         ignore_text = read(ignored) if ignored.exists() else ""
         for path, why in RETIRED.items():
@@ -234,6 +248,17 @@ class Check:
                 self.add(path, "extra", why)
             elif path in ignore_text:
                 self.add(f".gitignore: {path}", "extra", "nothing writes it any more")
+
+    def release_files(self) -> None:
+        """Only when they exist: a repository creates them if it uses the `release` skill."""
+        if RUNBOOK in self.files:
+            size = len(read(self.root / RUNBOOK))
+            note = f"{size:,} characters; keep only what the profile and the `release` skill do not say"
+            self.add(RUNBOOK, *(("review", note) if size >= RUNBOOK_SIZE else ("ok",)))
+        if MATRIX in self.files:
+            wanted = table_headers(read(TEMPLATES.parent / "release" / "test-matrix.md"))[0]
+            same = wanted in table_headers(read(self.root / MATRIX))
+            self.add(MATRIX, *(("ok",) if same else ("outdated", f"columns differ from: {', '.join(wanted)}")))
 
     def run(self) -> list[dict]:
         for step in (self.documents, self.guides, self.reviewer, self.decisions, self.pull_requests, self.maintainer):

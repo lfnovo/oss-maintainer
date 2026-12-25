@@ -26,7 +26,7 @@ Then, inside a repository, run `/oss-maintainer:setup` (Claude Code) or `$setup`
 
 ## Skills
 
-Version 0.9.1.
+Version 0.9.2.
 
 | Skill | What you get | Runs |
 |---|---|---|

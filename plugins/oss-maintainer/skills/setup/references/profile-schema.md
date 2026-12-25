@@ -52,7 +52,7 @@
 | `[channels].announce` | `[]` | where the maintainer posts the announcement |
 | `[artifacts.docker].registries`, `.gate` | | required for `app-docker` |
 | `[artifacts.docker].variants`, `.platforms`, `.dev_tag`, `.identity` | `[""]`, , , `manifest-digest` | tag suffixes, architectures, the testers' rolling tag, what identifies the image |
-| `[artifacts.pypi].package`, `.gate` | | required for `pypi-library` |
+| `[artifacts.pypi].package`, `.gate` | | required for `pypi-library`. A gate that only builds is a warning: it does not prove the surfaces |
 | `[artifacts.pypi].surfaces` | `["library"]` | `library`, `cli`, `mcp` |
 | `[artifacts.pypi].extras`, `.extras_skip` | from `pyproject.toml`, `{}` | set `extras` only when the metadata is not static; `extras_skip` is extra = reason |
 | `[artifacts.pypi].install_check`, `.identity` | , `sha256` | proof that a bare install works; what identifies the files |
