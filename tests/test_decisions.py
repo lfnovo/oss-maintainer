@@ -67,6 +67,12 @@ def check(root: Path, *extra: str) -> tuple[int, dict]:
     return code, json.loads(out)
 
 
+def commit_all(root: Path) -> None:
+    git(root, "init", "-q")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "base")
+
+
 @pytest.fixture
 def clean(tmp_path: Path) -> Path:
     files = [
@@ -404,3 +410,61 @@ def test_file_that_is_not_utf8_exits_2(clean: Path, name: str) -> None:
     code, out = run(clean, "check")
     assert code == 2, out
     assert "cannot read" in out and "Traceback" not in out
+
+
+def test_impact_fails_when_the_records_have_errors(clean: Path) -> None:
+    assert run(clean, "impact", "D-002")[0] == 0
+    record = clean / "decisions" / "D-001-parity.md"
+    record.write_text(record.read_text().replace("status: active", "status: banana"))
+    code, out = run(clean, "impact", "D-002")
+    assert code == 1
+    assert "ERROR" in out and "banana" in out
+    assert "D-002 (active)" in out  # what could be read is still shown
+
+
+@pytest.mark.parametrize("quote", ['"', "'"])
+@pytest.mark.parametrize("keeps_quotes", [True, False])
+def test_quoted_status_can_be_superseded(tmp_path: Path, quote: str, keeps_quotes: bool) -> None:
+    name, text = decision(1, "a", "A", body="status: active")
+    text = text.replace("status: active", f"status: {quote}active{quote}  # settled", 1)
+    root = write_repo(tmp_path, [(name, text)], base_features(["D-001"]))
+    commit_all(root)
+    new = f"{quote}superseded{quote}" if keeps_quotes else "superseded"
+    flipped = text.replace(f"{quote}active{quote}", new)
+    write_repo(root, [(name, flipped), decision(2, "b", "B", supersedes=["D-001"])], base_features(["D-002"]))
+    run(root, "index")
+    code, result = check(root, "--base", "HEAD")
+    assert code == 0, result
+    # the same change with an edit in the body is still an edit
+    write_repo(root, [(name, flipped.replace("## Decision", "## Decision\nMore."))])
+    code, result = check(root, "--base", "HEAD")
+    assert code == 1
+    assert any("active at HEAD and edited" in e for e in result["errors"])
+
+
+@pytest.mark.parametrize(
+    "command", [["check"], ["index"], ["index", "--check"], ["index", "--stdout"], ["impact", "D-001"]]
+)
+def test_missing_folder_exits_2(clean: Path, command: list[str]) -> None:
+    code, out = run(clean, *command, "--dir", "nope")
+    assert code == 2
+    assert "no decisions directory" in out and "Traceback" not in out
+
+
+def test_removed_feature_map_is_an_error_against_base(clean: Path) -> None:
+    commit_all(clean)
+    (clean / "features.json").unlink()
+    code, result = check(clean, "--base", "HEAD")
+    assert code == 1
+    assert any(e.startswith("features.json: existed at HEAD and is gone") for e in result["errors"])
+
+
+def test_a_repository_without_a_feature_map_passes(tmp_path: Path) -> None:
+    root = write_repo(tmp_path, [decision(1, "a", "A")])
+    commit_all(root)
+    code, result = check(root, "--base", "HEAD")
+    assert code == 0, result
+
+
+def test_the_script_points_only_to_files_a_copy_has() -> None:
+    assert "../" not in SCRIPT.read_text(encoding="utf-8").split('"""')[1]
