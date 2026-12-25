@@ -498,6 +498,33 @@ def test_missing_folder_exits_2(clean: Path, command: list[str]) -> None:
     assert "no decisions directory" in out and "Traceback" not in out
 
 
+def test_a_superseded_record_is_kept_too(tmp_path: Path) -> None:
+    write_repo(
+        tmp_path,
+        [
+            decision(1, "old", "Old", status="superseded"),
+            decision(2, "new", "New", supersedes=["D-001"]),
+        ],
+        base_features(["D-002"]),
+    )
+    commit_all(tmp_path)
+    assert check(tmp_path, "--base", "HEAD")[0] == 0
+    (tmp_path / "decisions" / "D-001-old.md").unlink()
+    name, text = decision(1, "another", "Another", status="superseded")
+    (tmp_path / "decisions" / name).write_text(text, encoding="utf-8")
+    code, result = check(tmp_path, "--base", "HEAD")
+    assert code == 1
+    assert any(e.startswith("D-001-old.md: existed at HEAD") for e in result["errors"])
+
+
+def test_impact_reports_a_record_without_its_rule(tmp_path: Path) -> None:
+    name, text = decision(1, "one", "One")
+    write_repo(tmp_path, [(name, text.split("## Decision")[0])], base_features(["D-001"]))
+    code, out = run(tmp_path, "impact", "D-001")
+    assert code == 1
+    assert "ERROR D-001-one.md" in out
+
+
 def test_removed_feature_map_is_an_error_against_base(clean: Path) -> None:
     commit_all(clean)
     (clean / "features.json").unlink()
@@ -511,6 +538,7 @@ def test_a_repository_without_a_feature_map_passes(tmp_path: Path) -> None:
     commit_all(root)
     code, result = check(root, "--base", "HEAD")
     assert code == 0, result
+    assert any("no feature map" in w for w in result["warnings"])
 
 
 def test_the_script_points_only_to_files_a_copy_has() -> None:
