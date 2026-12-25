@@ -29,6 +29,7 @@ The rule, written so a reviewer can tell whether a diff follows it.
 
 The last three front matter fields are optional and there are no others: git has the date and the PR, `features.json` has the features.
 
+- **Context and Decision are required.** Leave out one of the other two when there is nothing to say.
 - **Half a page, one choice.** A consequence of another decision is a sentence in that one.
 - **The invariant, not the mechanism.** If a refactor that changes no choice would contradict the text, raise it one level. No function names, file names or signatures.
 - **The purpose or the limit, not a list** of what the product does.
@@ -86,5 +87,5 @@ Declaring an amendment is not approval: it turns the script's error into a warni
 ```
 
 - A feature inherits the decisions of its ancestors: list only what it adds. The root holds what governs everything.
-- `paths` say where to start reading, not what a feature owns.
+- `paths` say where to start reading, not what a feature owns. They are paths or globs with `*` and `?`; `[` is literal.
 - **Feature or decision?** Lose a feature and it leaves the list of what the product does. Lose a decision and something breaks only in a concrete case.
