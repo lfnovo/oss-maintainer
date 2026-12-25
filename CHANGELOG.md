@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-25
+
+What the first real `setup`, on Content Core, left for the maintainer to notice.
+
+### Added
+- `check_standard.py` compares `.maintainer/release/` when it exists: a runbook of 5,000
+  characters or more is marked for review, and a coverage table whose columns differ from the
+  template is outdated. `[standard.skip]` accepts both files.
+- `validate_profile.py` warns when the package or image gate only builds, such as `uv build`,
+  because that does not check the declared surfaces. The release stays ready.
+
+### Changed
+- `setup` cuts the files already in `.maintainer/` like the guides, looks for the same fact in
+  the runbook, the gotchas, the profile and `AGENTS.md`, and says the merge order of PRs that
+  build on each other.
+- The runbook template asks what counts as breaking, minor or a fix, and what the gate in the
+  profile does not check.
+
 ## [0.9.1] - 2026-12-25
 
 Repositories that hold a copy of `decisions.py` get this version with `setup`, or with

@@ -45,12 +45,13 @@ With nobody to answer, deliver the table and the drafts, and leave `TODO` and `C
 - `python3 scripts/check_standard.py --root <repo> --write` updates the shared text and the copy of `decisions.py`, and nothing else.
 - **Decisions.** With none recorded, propose the adoption in `../decisions/references/adoption.md` as its own step. Records kept elsewhere or in another format, such as ADRs, are its first source.
 - **Profile.** Start from the closest `templates/profile.*.toml` and the other templates, only for the jobs in use (`references/profile-schema.md`, `references/detection.md`). Refer to the project's own commands; never copy what they do.
+- **Files already in `.maintainer/`** get the same cut as the guides. A runbook or a coverage table from an older version usually repeats the `release` skill or the profile: keep what is specific to this repository, in the shape of the template.
 - **CI** runs `scripts/decisions.py check --base`, `scripts/decisions.py index --check`, and whatever a rule asked for that a machine can check.
 
 A file that only an older version of the plugin used is listed by the comparison. Look inside before you propose to delete it: what is still true moves to the profile or to the process document.
 
 ## 4. Deliver
 
-On a branch, as PRs the maintainer can review: the mechanical part (shared text, scripts, CI, retired files) apart from the part that needs judgment (rules, decisions, profile). One PR is enough when it is small. Each PR carries the table, the map of removed text and what is still unanswered.
+On a branch, as PRs the maintainer can review: the mechanical part (shared text, scripts, CI, retired files) apart from the part that needs judgment (rules, decisions, profile). One PR is enough when it is small. When one builds on another, its description says which one it includes and the merge order, and the first may still show a difference that the next one resolves. Each PR carries the table, the map of removed text and what is still unanswered.
 
-Before you open it, run the comparison again, the project's own checks, and read each document as someone who arrives today. The work is done when the comparison shows nothing to resolve, every job in use is `ready` or has a named answer pending, and the maintainer has merged.
+Before you open it, run the comparison again, the project's own checks, and read the documents together, as someone who arrives today: the same fact in two of them (runbook, gotchas, profile, `AGENTS.md`) stays in one. The work is done when the comparison shows nothing to resolve, every job in use is `ready` or has a named answer pending, and the maintainer has merged.

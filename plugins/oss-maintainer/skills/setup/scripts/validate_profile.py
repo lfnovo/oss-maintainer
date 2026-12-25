@@ -332,6 +332,25 @@ def gate_text(gate: str, root: Path) -> str | None:
     return "\n".join([gate, *files]) if files else None
 
 
+# Whole steps only: "uv build-and-check" or a pipe into something else is not a plain build.
+BUILD_ONLY = re.compile(
+    r"(?:(?:uv|hatch|poetry|flit|pdm) build|(?:uv run )?python3? -m build|(?:uvx )?twine check"
+    r"|docker (?:buildx )?build)(?:\s[^|&]*)?"
+)
+
+
+def warn_build_only(cap: dict, gate: object, dotted: str, unchecked: str) -> None:
+    """A gate made only of known build commands proves that it builds, not that it works."""
+    if not isinstance(gate, str) or marker(gate):
+        return
+    steps = [step.strip() for step in re.split(r"&&|;|\n", gate) if step.strip()]
+    if steps and all(BUILD_ONLY.fullmatch(step) for step in steps):
+        cap["warnings"].append(
+            f"{dotted} only builds; it does not check {unchecked}. Name a command that does, "
+            "or the release has to run the rest of the gate by hand"
+        )
+
+
 def validate_pypi_extras(cap: dict, pypi: dict, root: Path) -> None:
     """Derive the extras the release checks from pyproject.toml; the profile only overrides.
 
@@ -488,6 +507,7 @@ def validate_release(profile: dict, report: Report, root: Path) -> None:
         if isinstance(registries, list) and not registries:
             cap["missing"].append("artifacts.docker.registries must not be empty")
         check_field(cap, docker, "artifacts.docker.gate", "str", True, root)
+        warn_build_only(cap, docker.get("gate"), "artifacts.docker.gate", "that the image starts or upgrades")
         for field in ("dev_tag", "identity"):
             check_field(cap, docker, f"artifacts.docker.{field}", "str", False, root)
         check_field(cap, docker, "artifacts.docker.platforms", "list", False, root)
@@ -514,6 +534,10 @@ def validate_release(profile: dict, report: Report, root: Path) -> None:
             {"library", "cli", "mcp"},
             root,
         )
+        surfaces = pypi.get("surfaces", ["library"])
+        if isinstance(surfaces, list) and surfaces:
+            named = ", ".join(str(surface) for surface in surfaces)
+            warn_build_only(cap, pypi.get("gate"), "artifacts.pypi.gate", f"the surfaces ({named})")
     elif artifact == "npm-package":
         npm = table_at(artifacts, "npm", cap, "artifacts.npm")
         check_field(cap, npm, "artifacts.npm.package", "str", True, root)

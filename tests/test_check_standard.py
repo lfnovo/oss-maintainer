@@ -193,6 +193,39 @@ def test_decision_records_may_live_elsewhere(standard: Path) -> None:
     assert code == 0, items
 
 
+RUNBOOK, MATRIX = ".maintainer/release/runbook.md", ".maintainer/release/test-matrix.md"
+
+
+def test_release_files_are_compared_only_when_they_exist(standard: Path) -> None:
+    items = check(standard)[1]
+    assert RUNBOOK not in items and MATRIX not in items
+
+
+def test_long_runbook_is_reported_and_the_template_is_not(standard: Path) -> None:
+    template = (TEMPLATES / "release" / "runbook.md").read_text()
+    for text, status in ((template, "ok"), ("x" * 4_999, "ok"), ("x" * 5_000, "review")):
+        put(standard, RUNBOOK, text)
+        assert check(standard)[1][RUNBOOK]["status"] == status
+    put(standard, ".maintainer/profile.toml", f'[standard.skip]\n"{RUNBOOK}" = "one page for auditors"\n')
+    assert check(standard)[1][RUNBOOK]["status"] == "skipped"
+
+
+@pytest.mark.parametrize(
+    ("change", "status"),
+    [
+        (lambda t: t, "ok"),
+        (lambda t: "| Note | Date |\n|---|---|\n| a | b |\n\n" + t, "ok"),
+        (lambda t: t.replace("| Check | Risk |", "| check |  RISK |").replace("|---|", "|:--|", 1), "ok"),
+        (lambda t: t.replace("| Check | Risk |", "| Bucket / risk | Command |"), "outdated"),
+        (lambda t: "# Coverage table\n\nNo table yet.\n", "outdated"),
+        (lambda t: "", "outdated"),
+    ],
+)
+def test_coverage_table_has_the_standard_columns(standard: Path, change, status: str) -> None:
+    put(standard, MATRIX, change((TEMPLATES / "release" / "test-matrix.md").read_text()))
+    assert check(standard)[1][MATRIX]["status"] == status
+
+
 def test_this_repository_follows_its_own_standard() -> None:
     code, out = run(ROOT)
     assert code == 0, out

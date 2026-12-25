@@ -10,7 +10,7 @@ What every repository has, what each file answers and where it stops. The shape 
 | `REVIEW.md` | What blocks a merge? | Under 10,000 characters, so a review bot reads all of it. `cubic.yaml` points to it when Cubic reviews the repository |
 | `decisions/`, `features.json` | Why is it this way, and what does the product do? | One rule per file; `INDEX.md` is generated and checked in CI |
 | `docs/` | How do I use this? | For users of the product, not for people changing it |
-| `.maintainer/` | How is it maintained and released? | Committed files only, and only what no other file says |
+| `.maintainer/` | How is it maintained and released? | Committed files only, and only what no other file, the profile or a skill says. The runbook stays under 5,000 characters |
 
 ## What belongs in them
 

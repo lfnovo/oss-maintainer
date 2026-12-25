@@ -591,3 +591,35 @@ def test_pypi_gate_script_that_never_names_an_extra_warns(tmp_path):
     set_profile_value(root, "artifacts.pypi.gate", "bash scripts/gate.sh")
     warnings = release_cap(root)["warnings"]
     assert any("never names the extras transformers;" in w for w in warnings), warnings
+
+
+@pytest.mark.parametrize(
+    ("gate", "warns"),
+    [
+        ("uv build", True),
+        ("uv build --wheel && uvx twine check dist/*", True),
+        ("python -m build; twine check dist/*", True),
+        ("uv build && bash scripts/gate.sh", False),
+        ("uv build || ./recover.sh", False),
+        ("uv build-and-check", False),
+        ("make build", False),  # what a target does is not visible here
+        ("make package-check", False),
+        ("CONFIRM: uv build", False),
+    ],
+)
+def test_pypi_gate_that_only_builds_warns(tmp_path, gate, warns):
+    root = pypi_repo(tmp_path, [])
+    set_profile_value(root, "artifacts.pypi.surfaces", ["library", "cli"])
+    set_profile_value(root, "artifacts.pypi.gate", gate)
+    cap = release_cap(root)
+    found = [w for w in cap["warnings"] if "only builds" in w]
+    assert bool(found) is warns, cap
+    if warns:
+        assert "the surfaces (library, cli)" in found[0]
+        assert cap["status"] == "ready"
+
+
+@pytest.mark.parametrize("gate, warns", [("docker build -t app .", True), ("make release-test", False)])
+def test_docker_gate_that_only_builds_warns(scratch, gate, warns):
+    set_profile_value(scratch, "artifacts.docker.gate", gate)
+    assert any("only builds" in w for w in release_cap(scratch)["warnings"]) is warns
