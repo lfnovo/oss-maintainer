@@ -1,0 +1,6 @@
+interface:
+  display_name: "Set up or align a repository"
+  short_description: "Compare a repository with the maintainer standard and bring it up to date in reviewable PRs"
+  default_prompt: "Use $setup to compare this repository with the oss-maintainer standard and propose what should change."
+policy:
+  allow_implicit_invocation: false

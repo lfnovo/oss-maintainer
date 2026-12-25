@@ -9,7 +9,7 @@
     "skills": "plugins/oss-maintainer/skills",
     "index": ".agent-smith/index.json"
   },
-  "lastUpdated": "2026-12-22T16:53:19Z",
+  "lastUpdated": "2026-12-25T20:00:03Z",
   "components": [
     {
       "id": "skill:decisions",
@@ -58,46 +58,6 @@
       "plugin": "oss-maintainer",
       "canonicalPath": "plugins/oss-maintainer/skills/develop/SKILL.md",
       "description": "The skill runs only on explicit user invocation, never by model auto-selection."
-    },
-    {
-      "id": "skill:init",
-      "type": "skill",
-      "name": "init",
-      "plugin": "oss-maintainer",
-      "canonicalPath": "plugins/oss-maintainer/skills/init/SKILL.md",
-      "description": "Bootstrap, validate or upgrade a repository's `.maintainer/` profile for the oss-maintainer workflows, and report which capabilities (review, triage, release, discussions, smoke) are ready. Use when a repository has no profile yet, when a skill reports the profile as incomplete, or when the maintainer asks what is ready."
-    },
-    {
-      "id": "policy:init:user-invoked",
-      "type": "policy",
-      "name": "init user-invoked only",
-      "plugin": "oss-maintainer",
-      "canonicalPath": "plugins/oss-maintainer/skills/init/SKILL.md",
-      "description": "The skill runs only on explicit user invocation, never by model auto-selection."
-    },
-    {
-      "id": "script:detect-repo",
-      "type": "script",
-      "name": "detect_repo",
-      "plugin": "oss-maintainer",
-      "canonicalPath": "plugins/oss-maintainer/skills/init/scripts/detect_repo.py",
-      "description": "Bundled with the init skill."
-    },
-    {
-      "id": "script:migrate-instructions",
-      "type": "script",
-      "name": "migrate_instructions",
-      "plugin": "oss-maintainer",
-      "canonicalPath": "plugins/oss-maintainer/skills/init/scripts/migrate_instructions.py",
-      "description": "Bundled with the init skill."
-    },
-    {
-      "id": "script:validate-profile",
-      "type": "script",
-      "name": "validate_profile",
-      "plugin": "oss-maintainer",
-      "canonicalPath": "plugins/oss-maintainer/skills/init/scripts/validate_profile.py",
-      "description": "Bundled with the init skill."
     },
     {
       "id": "skill:open-pr",
@@ -156,20 +116,12 @@
       "description": "The skill runs only on explicit user invocation, never by model auto-selection."
     },
     {
-      "id": "script:run-record",
-      "type": "script",
-      "name": "run_record",
-      "plugin": "oss-maintainer",
-      "canonicalPath": "plugins/oss-maintainer/skills/release/scripts/run_record.py",
-      "description": "Bundled with the release skill."
-    },
-    {
       "id": "skill:review-pr",
       "type": "skill",
       "name": "review-pr",
       "plugin": "oss-maintainer",
       "canonicalPath": "plugins/oss-maintainer/skills/review-pr/SKILL.md",
-      "description": "Review a pull request as the maintainer, judging the diff against the project's own rules (agent docs, architecture, contribution guides) with existing AI reviews treated as hypotheses to verify, and report P0/P1/P2 findings, each non-blocking one with a proposed destination (quick fix, follow-up issue, discussion or drop), for the maintainer to decide what to post and file. Use when the maintainer asks to review a PR or the open PR queue."
+      "description": "Review a pull request as the maintainer, judging the diff against the project's own rules (REVIEW.md, decisions, architecture) with existing AI reviews treated as hypotheses to verify, and report the findings that block, each other one with a proposed destination (quick fix, follow-up issue, discussion or drop), for the maintainer to decide what to post and file. Use when the maintainer asks to review a PR or the open PR queue."
     },
     {
       "id": "policy:review-pr:user-invoked",
@@ -178,6 +130,46 @@
       "plugin": "oss-maintainer",
       "canonicalPath": "plugins/oss-maintainer/skills/review-pr/SKILL.md",
       "description": "The skill runs only on explicit user invocation, never by model auto-selection."
+    },
+    {
+      "id": "skill:setup",
+      "type": "skill",
+      "name": "setup",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/setup/SKILL.md",
+      "description": "Bring a repository to the oss-maintainer standard, whatever state it is in (new, on an older version, or nearly there), by comparing it with the standard, interviewing the maintainer briefly, and delivering the missing files, the shared rules and the maintainer profile in reviewable PRs. Use when the maintainer asks to set up, align, update or check a repository, when the plugin was updated, or when another skill reports an incomplete profile."
+    },
+    {
+      "id": "policy:setup:user-invoked",
+      "type": "policy",
+      "name": "setup user-invoked only",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/setup/SKILL.md",
+      "description": "The skill runs only on explicit user invocation, never by model auto-selection."
+    },
+    {
+      "id": "script:check-standard",
+      "type": "script",
+      "name": "check_standard",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/setup/scripts/check_standard.py",
+      "description": "Bundled with the setup skill."
+    },
+    {
+      "id": "script:detect-repo",
+      "type": "script",
+      "name": "detect_repo",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/setup/scripts/detect_repo.py",
+      "description": "Bundled with the setup skill."
+    },
+    {
+      "id": "script:validate-profile",
+      "type": "script",
+      "name": "validate_profile",
+      "plugin": "oss-maintainer",
+      "canonicalPath": "plugins/oss-maintainer/skills/setup/scripts/validate_profile.py",
+      "description": "Bundled with the setup skill."
     },
     {
       "id": "skill:smoke-e2e",
@@ -286,66 +278,6 @@
       "path": "plugins/oss-maintainer/skills/develop/agents/openai.yaml"
     },
     {
-      "componentId": "skill:init",
-      "harness": "claude",
-      "status": "shared",
-      "path": "plugins/oss-maintainer/skills/init/SKILL.md"
-    },
-    {
-      "componentId": "skill:init",
-      "harness": "codex",
-      "status": "shared",
-      "path": "plugins/oss-maintainer/skills/init/SKILL.md"
-    },
-    {
-      "componentId": "policy:init:user-invoked",
-      "harness": "claude",
-      "status": "native",
-      "path": "plugins/oss-maintainer/skills/init/SKILL.md"
-    },
-    {
-      "componentId": "policy:init:user-invoked",
-      "harness": "codex",
-      "status": "native",
-      "path": "plugins/oss-maintainer/skills/init/agents/openai.yaml"
-    },
-    {
-      "componentId": "script:detect-repo",
-      "harness": "claude",
-      "status": "shared",
-      "path": "plugins/oss-maintainer/skills/init/scripts/detect_repo.py"
-    },
-    {
-      "componentId": "script:detect-repo",
-      "harness": "codex",
-      "status": "shared",
-      "path": "plugins/oss-maintainer/skills/init/scripts/detect_repo.py"
-    },
-    {
-      "componentId": "script:migrate-instructions",
-      "harness": "claude",
-      "status": "shared",
-      "path": "plugins/oss-maintainer/skills/init/scripts/migrate_instructions.py"
-    },
-    {
-      "componentId": "script:migrate-instructions",
-      "harness": "codex",
-      "status": "shared",
-      "path": "plugins/oss-maintainer/skills/init/scripts/migrate_instructions.py"
-    },
-    {
-      "componentId": "script:validate-profile",
-      "harness": "claude",
-      "status": "shared",
-      "path": "plugins/oss-maintainer/skills/init/scripts/validate_profile.py"
-    },
-    {
-      "componentId": "script:validate-profile",
-      "harness": "codex",
-      "status": "shared",
-      "path": "plugins/oss-maintainer/skills/init/scripts/validate_profile.py"
-    },
-    {
       "componentId": "skill:open-pr",
       "harness": "claude",
       "status": "shared",
@@ -430,18 +362,6 @@
       "path": "plugins/oss-maintainer/skills/release/agents/openai.yaml"
     },
     {
-      "componentId": "script:run-record",
-      "harness": "claude",
-      "status": "shared",
-      "path": "plugins/oss-maintainer/skills/release/scripts/run_record.py"
-    },
-    {
-      "componentId": "script:run-record",
-      "harness": "codex",
-      "status": "shared",
-      "path": "plugins/oss-maintainer/skills/release/scripts/run_record.py"
-    },
-    {
       "componentId": "skill:review-pr",
       "harness": "claude",
       "status": "shared",
@@ -464,6 +384,66 @@
       "harness": "codex",
       "status": "native",
       "path": "plugins/oss-maintainer/skills/review-pr/agents/openai.yaml"
+    },
+    {
+      "componentId": "skill:setup",
+      "harness": "claude",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/setup/SKILL.md"
+    },
+    {
+      "componentId": "skill:setup",
+      "harness": "codex",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/setup/SKILL.md"
+    },
+    {
+      "componentId": "policy:setup:user-invoked",
+      "harness": "claude",
+      "status": "native",
+      "path": "plugins/oss-maintainer/skills/setup/SKILL.md"
+    },
+    {
+      "componentId": "policy:setup:user-invoked",
+      "harness": "codex",
+      "status": "native",
+      "path": "plugins/oss-maintainer/skills/setup/agents/openai.yaml"
+    },
+    {
+      "componentId": "script:check-standard",
+      "harness": "claude",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/setup/scripts/check_standard.py"
+    },
+    {
+      "componentId": "script:check-standard",
+      "harness": "codex",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/setup/scripts/check_standard.py"
+    },
+    {
+      "componentId": "script:detect-repo",
+      "harness": "claude",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/setup/scripts/detect_repo.py"
+    },
+    {
+      "componentId": "script:detect-repo",
+      "harness": "codex",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/setup/scripts/detect_repo.py"
+    },
+    {
+      "componentId": "script:validate-profile",
+      "harness": "claude",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/setup/scripts/validate_profile.py"
+    },
+    {
+      "componentId": "script:validate-profile",
+      "harness": "codex",
+      "status": "shared",
+      "path": "plugins/oss-maintainer/skills/setup/scripts/validate_profile.py"
     },
     {
       "componentId": "skill:smoke-e2e",

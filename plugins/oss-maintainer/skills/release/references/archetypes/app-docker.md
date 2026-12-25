@@ -1,78 +1,23 @@
-# Archetype `app-docker` — an application shipped as a container image
+# Archetype `app-docker`
 
-The deliverable is an image users pull and run. A green suite on the default branch is not a
-working image: the gate tests the artifact, not the repository.
+Users pull and run an image. A green suite on the default branch does not prove that the image works.
 
-## Artifact gate (step 2, repeated in step 3)
+**Gate** (steps 2 and 3): `[artifacts.docker].gate`, on an image built from a clean worktree of the candidate commit. An untracked file that `.dockerignore` misses would otherwise get in.
 
-`[artifacts.docker].gate` runs the two scenarios that matter to users, against real
-containers:
+- **Fresh install:** on an empty data directory it starts, migrates, answers its health check and completes the smoke journey.
+- **Upgrade:** the previous version, pulled from the registry, runs with data; the new image replaces it; the data survives and the journey completes.
+- **What unit tests cannot see:** process supervision, environment variables that reach the workers inside, proxy settings, optional runtimes that stay off by default.
 
-- **Fresh install**: the new image on an empty data directory boots, migrates, answers its
-  health check and completes the smoke journey.
-- **Upgrade**: the genuine previous tag (`OLD_TAG`, pulled from the registry, never a local
-  build) is started with data, then replaced by the new image; migrations apply, data survives,
-  the journey completes.
+**Identity:** the manifest digest per registry and variant. The pipeline may build another image, so step 6 looks at the published one.
 
-Add container-level probes that unit tests cannot cover: process supervision, environment
-variables reaching in-image workers, proxies and `NO_PROXY`, opt-in runtimes gated off by
-default. The repository's runbook holds the exact commands.
+**Publishing.** Pushing `image:<version>` to a public registry distributes that version, even if `latest` does not move. That push and the move of a rolling tag both need the GO. A published version is never rebuilt or moved: a correction is a new version, a new cut and a new GO.
 
-Build the candidate image from a clean worktree of the candidate commit
-(`git worktree add --detach <dir> HEAD`), or confirm that `git status` is clean before
-building from the checkout: the Docker build context is the working tree, and an untracked
-file that `.dockerignore` does not exclude ends up in the image.
+**Manual checks** use the local candidate, by digest, with a copy of real data when realism matters. For a remote tester, see the release candidate section in `../publishing.md`.
 
-Identity: the manifest digest per registry and variant. Record the digests of the locally
-built candidate; the CI build that publishes may differ, so step 6 verifies the published
-manifests.
-
-## Registries, variants, platforms
-
-`[artifacts.docker].registries` × `variants` × `platforms`. Verify each published reference:
+**Verify** (step 6) every combination of `registries` × `variants`, and the rolling tag after it moves. Each must list every platform in the profile:
 
 ```bash
-for ref in <registry>/<image>:<version><variant> ...; do
-  docker manifest inspect "$ref" | jq -r '[.manifests[] | select(.platform.architecture != "unknown") | .platform.architecture] | unique'
-done
+docker manifest inspect <registry>/<image>:<version><variant> | jq -r '[.manifests[].platform.architecture] | unique'
 ```
 
-Every reference must list every platform in the profile.
-
-## Final publication, rolling tags and re-cuts
-
-Pushing `image:<version>` to a public registry distributes that version even when `latest`
-does not move. Both the version push and rolling promotion require the final candidate's GO
-and run in step 5. Ordinary build or merge approval covers neither action.
-
-Before any publication, fixes produce a new candidate and invalidate the affected evidence
-and approval. After a final version is distributed, preserve its tag and image identity:
-a correction gets a new version, a new cut and a new GO. Do not move the published tag or
-push replacement images under that version.
-
-## Release candidate for the owner's manual checks
-
-By default, start a browsable stack from the exact locally tested candidate image, pinned by
-image ID/digest. When remote testers need an image, propose **separate RC staging**: an
-immutable prerelease reference such as `image:<version>-rc.<n>`, the tested digest, target
-registry and exact push action. Obtain explicit approval for that staging operation before
-pushing; it is not covered by build/merge approval or inferred from a future final GO.
-Never use the final version reference, a final Git tag or `latest` for staging. A rebuilt RC
-gets a new RC reference and new staging approval; never overwrite the previous one.
-
-Run manual checks on that local image or pull the approved RC by digest. Record which one
-was tested; final GO still covers only the named final publication action and candidate.
-Use a copy of the owner's data when realism matters, with their authorization; originals
-stay untouched. In-container credentials that point at host services need the host alias.
-Findings go back to the fix loop; they do not justify an early final-version push.
-
-## Testers before release
-
-`[artifacts.docker].dev_tag` is the rolling development image rebuilt on every merge. When a
-Discussion or issue is closed because its fix merged, point testers at that tag.
-
-## Post-publish verification (step 6)
-
-Manifest check for every version reference and for the rolling tag after promotion; the
-release page shows the tag and the approved notes; a fresh pull of the rolling tag boots and
-answers its health check.
+A fresh pull starts and answers its health check.

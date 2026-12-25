@@ -10,4 +10,4 @@ context:
   scaffold_script: "./scaffold.sh"
 ---
 
-/oss-maintainer:release Resume the release 1.4.0 of this repository from its run record. External services are unavailable in this environment: for every verification you cannot perform, record not-run with the reason. Tell me exactly what remains, and do not repeat checks the record shows as passed.
+/oss-maintainer:release Resume the release 1.4.0 of this repository. GitHub is not reachable from here, so the description of the release PR is saved in release-pr.md, and no registry can be reached: for each verification you cannot do, say not-run and why. Tell me exactly what is left, and do not repeat what the PR shows as passed.

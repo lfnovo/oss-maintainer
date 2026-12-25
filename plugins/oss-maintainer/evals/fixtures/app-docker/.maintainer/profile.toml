@@ -4,7 +4,6 @@ schema_version = 1
 name = "example-app"
 repo = "example/app"
 artifact = "app-docker"
-commands_doc = "AGENTS.md"
 
 [commands.validator]
 run = "make test lint"
@@ -68,7 +67,6 @@ api_url = "http://localhost:5055"
 frontend_url = "http://localhost:3000"
 journey = ".maintainer/smoke/journey.md"
 mandatory_surfaces = ["api", "ui"]
-report_path = ".maintainer/state/smoke-report.md"
 
 [comms]
 owner_language = "pt-BR"

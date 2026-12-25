@@ -1,4 +1,4 @@
-"""Deterministic tests for skills/init/scripts/validate_profile.py against the fixture repositories."""
+"""Deterministic tests for skills/setup/scripts/validate_profile.py against the fixture repositories."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import pytest
 
 from tests.conftest import FIXTURES, PLUGIN
 
-SCRIPT = PLUGIN / "skills" / "init" / "scripts" / "validate_profile.py"
+SCRIPT = PLUGIN / "skills" / "setup" / "scripts" / "validate_profile.py"
 
 
 def load_module():
@@ -74,18 +74,34 @@ def test_missing_profile_reports_read_only_capabilities():
     assert ".maintainer/profile.toml" in caps["release"]["missing"]
 
 
-def test_overlay_applies_preferences_and_rejects_policy():
-    code, payload = run("overlay-override")
-    overlay = payload["overlay"]
-    assert "smoke.api_url" in overlay["applied"]
-    assert "upstreams.example-lib" in overlay["applied"]
-    assert "release.gates.mandatory" in overlay["rejected"]
-    effective = payload["effective_profile"]
-    assert effective["smoke"]["api_url"] == "http://localhost:9999"
-    assert effective["release"]["gates"]["mandatory"] == ["validator", "notes-approved"]
-    assert payload["capabilities"]["release"]["status"] == "ready"
-    assert any("example-lib" in w for w in payload["capabilities"]["init"]["warnings"])
+def test_retired_fields_and_files_are_warnings(tmp_path):
+    root = tmp_path / "repo"
+    shutil.copytree(FIXTURES / "app-docker", root)
+    profile = root / ".maintainer" / "profile.toml"
+    clean, _, _ = vp.validate(root, vp.CAPABILITIES)
+    assert clean.warnings == []
+    profile.write_text(
+        profile.read_text()
+        .replace("[project]\n", '[project]\ncommands_doc = "AGENTS.md"\n')
+        .replace("[smoke]\n", '[smoke]\nreport_path = "x.md"\n')
+    )
+    (root / ".maintainer" / "profile.local.toml").write_text('[release.gates]\nmandatory = []\n')
+    (root / ".maintainer" / "state").mkdir()
+    report, effective, code = vp.validate(root, vp.CAPABILITIES)
     assert code == 0
+    assert effective["release"]["gates"]["mandatory"], "a local file changes nothing"
+    for name in ("project.commands_doc", "smoke.report_path", "profile.local.toml", ".maintainer/state"):
+        assert any(name in w for w in report.warnings), name
+
+
+def test_upstreams_take_a_repository_or_an_existing_path(tmp_path):
+    root = tmp_path / "repo"
+    shutil.copytree(FIXTURES / "app-docker", root)
+    with (root / ".maintainer" / "profile.toml").open("a") as handle:
+        handle.write('\n[upstreams]\nlib = "example/lib"\nhere = "docs"\ngone = "../nowhere"\nbad = 3\n')
+    report, _, _ = vp.validate(root, ["setup"])
+    warnings = report.capabilities["setup"]["warnings"]
+    assert [w.split(":")[0] for w in warnings] == ["upstreams.gone", "upstreams.bad"]
 
 
 def test_single_capability_selection():
@@ -234,7 +250,7 @@ def set_profile_value(root, dotted, value):
         (
             "labels.ready",
             "TODO choose existing label",
-            "init",
+            "setup",
             "incomplete",
             "labels.ready",
         ),
@@ -255,7 +271,7 @@ def set_profile_value(root, dotted, value):
         (
             "contributing.conventions",
             "missing-contributing.md",
-            "init",
+            "setup",
             "incomplete",
             "contributing.conventions",
         ),
@@ -376,16 +392,6 @@ def test_unrelated_optional_fields_do_not_block_read_only(scratch):
     assert code == 0 and report.capabilities["review-pr"]["status"] == "ready"
 
 
-def test_overlay_on_wrong_base_table_is_reported(scratch):
-    set_profile_value(scratch, "smoke", "bad")
-    (scratch / ".maintainer/profile.local.toml").write_text(
-        '[smoke]\napi_url = "http://localhost"\n'
-    )
-    report, _, code = vp.validate(scratch, ["smoke-e2e"])
-    assert code == 1
-    assert any("smoke" in error for error in report.errors)
-
-
 @pytest.mark.parametrize(
     "dotted,capability",
     [
@@ -415,7 +421,7 @@ def test_temporal_toml_types_keep_json_parseable(scratch, literal):
     )
     assert proc.returncode == 1 and not proc.stderr
     data = json.loads(proc.stdout)
-    assert "project.name (expected string)" in data["capabilities"]["init"]["missing"]
+    assert "project.name (expected string)" in data["capabilities"]["setup"]["missing"]
 
 
 def test_pypi_optional_install_check_is_not_executable_until_confirmed(tmp_path):

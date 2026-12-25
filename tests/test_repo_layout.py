@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 USER_INVOKED_ONLY = {
-    "init",
+    "setup",
     "triage",
     "review-pr",
     "release",

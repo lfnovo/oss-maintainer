@@ -1,0 +1,34 @@
+# .maintainer/profile.toml — minimal profile: review and triage only (schema v1)
+# Add [release], [discussions] or [smoke] when you need them.
+schema_version = 1
+
+[project]
+name = "TODO project name"
+repo = "TODO owner/name"
+artifact = "unknown"
+
+[labels]
+needs_triage = "needs-triage"
+needs_design = "needs-design"
+needs_vision = "needs-vision"
+awaiting_demand = "awaiting-demand"
+ready = "ready"
+released = "released"
+bug = "bug"
+low_risk = "low-risk"
+needs_judgment = "needs-judgment"
+breaks_decision = "breaks-decision"
+
+[triage]
+preset = "maturity-ladder"
+assignable = ["close", "needs-design", "ready"]
+extra_states = {}
+batch_approval = "one-at-a-time"
+
+[review]
+reviewers = []
+
+[comms]
+owner_language = "en"
+public_language = "en"
+agent_attribution = "none"

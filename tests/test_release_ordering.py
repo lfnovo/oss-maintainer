@@ -1,4 +1,4 @@
-"""The GO precedes the distribution trigger, in the record's rules and in the skill text."""
+"""The GO precedes the distribution trigger, and the notes recipe needs no future tag."""
 
 from __future__ import annotations
 
@@ -6,19 +6,8 @@ import re
 import subprocess
 
 from tests.conftest import PLUGIN
-from tests.test_run_record import approve_publication, new_record, rr, run
 
 SKILL = PLUGIN / "skills" / "release" / "SKILL.md"
-
-
-def test_pre_checks_gate_go_and_post_checks_gate_delivery(tmp_path):
-    path = new_record(tmp_path)
-    run("set", str(path), "--check", "validator=passed:log")
-    record = rr.load(path)
-    assert rr.outstanding(record, "pre") == []
-    assert [i["check"] for i in rr.outstanding(record)] == ["publish", "verify"]
-    approve_publication(path)
-    assert run("finish", str(path), "--verdict", "GO")[0] == 2
 
 
 def test_skill_text_states_the_ordering_rule():

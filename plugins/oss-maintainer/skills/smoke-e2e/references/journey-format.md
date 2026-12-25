@@ -1,57 +1,37 @@
-# Journey format — `.maintainer/smoke/journey.md`
+# Journey format
 
-A journey is a Markdown file the `smoke-e2e` skill executes. It belongs to the repository:
-endpoints, payload conventions, fixtures, pages and quirks are the product's, not the engine's.
+`.maintainer/smoke/journey.md` belongs to the repository: its endpoints, fixtures, pages and quirks.
 
 ```markdown
 # Smoke journey
 
-## Conventions
-- Base URL for API calls: <api_url>/api ; JSON unless a step says multipart.
-- Ids look like `notebook:xxxx`.
-
 ## Health
-- GET <api_url>/docs → 200
-- GET <frontend_url> → 200
-- GET <api_url>/api/models/defaults → a default chat model is configured
+- GET <api_url>/health → 200
 
 ## Phase 1: API
 
-### Step: create notebook
-request: POST /api/notebooks {"name": "Smoke Test", "description": "safe to delete"}
+### Step: create item
+request: POST /api/items {"name": "Smoke test"}
 expect: 200; body.id present
-save: notebook_id
-
-### Step: add text source
-request: POST /api/sources (multipart) type=text, notebooks=["<notebook_id>"], content="…", async_processing=true
-expect: 200; body.id present
-save: source_id
+save: item_id
 
 ### Step: wait for processing
-request: GET /api/sources/<source_id>/status
+request: GET /api/items/<item_id>
 expect: status == completed
 timeout: 5m
 
 ## Phase 2: UI
-- <frontend_url>/notebooks lists "Smoke Test"
-- <frontend_url>/notebooks/<notebook_id> shows the source; console has no errors
+- <frontend_url>/items lists "Smoke test"; the console has no errors
 
 ## Cleanup
-- DELETE /api/notebooks/<notebook_id>?delete_exclusive_sources=true → 200; GET returns 404 afterwards
+- DELETE /api/items/<item_id> → 200; GET returns 404 afterwards
 
 ## Quirks
-- Processing can take minutes after heavy operations; the dev server may slow down.
-- The retry endpoint is known to fail with X; use Y instead.
+- Processing can take minutes on a cold start.
 ```
 
-Rules:
-
-- `request`, `expect`, `save` and `timeout` are the step fields; `timeout` defaults to
-  `[smoke].step_timeout`.
-- `expect` is a checkable statement: a status code, a field present, a value, a count.
-- Values saved by earlier steps are referenced as `<name>`.
-- UI lines are page URL plus what must be visible or must not appear.
-- Phases may be skipped by the caller ("API only"); mandatory surfaces still decide the
-  verdict.
-- Fixtures the journey needs (a PDF, an image) live in the repository at a path the journey
-  names; when absent, the step is `not-run` with that reason.
+- `expect` is something a check can answer: a status, a field, a value, a count.
+- `<name>` refers to a URL in the profile or to a value saved earlier.
+- `timeout` defaults to `[smoke].step_timeout`.
+- Fixture files live in the repository, at a path the step names. Without the file, the step is `not-run`.
+- The caller may skip a phase. The mandatory surfaces still decide the verdict.

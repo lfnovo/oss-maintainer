@@ -1,69 +1,23 @@
-# Release notes, credits and announcements
+# Notes, credits and announcement
 
-Notes are approved before anything irreversible happens (step 3 precedes the GO). Write them
-in `[comms].public_language`. When the platform has a structured notes source
-(`[release].notes_source`, such as GitHub's `release.yml` categories with `--generate-notes`),
-use it for the skeleton and the contributor list, then edit.
+Approved before anything is published. Use the project's own format when it has one (`[release].notes_source`, or the previous releases).
 
-## Notes structure
+## Notes
 
-```
-<one-line verdict: what this release is, and how it was validated>
+One line on what the release is and how it was validated. Then, only the sections that apply: the main theme, new features, fixes, **breaking and behaviour changes** (numbered, each with its way out), thanks, a link to the changelog and the install line.
 
-## <lead section for the release's dominant theme, when there is one: security, a packaging fix>
-## ✨ New features               (user language, issue references)
-## <domain extension section: new providers, new engines and formats, new integrations>
-## ⚡ Performance
-## 🐛 Notable fixes
-## ⚠️ Breaking and behaviour changes
-    <numbered; each with its migration or escape hatch: env var, override, doc link>
-## 🙏 Thanks
-Full details in the CHANGELOG. <install or pull line for the archetype>
-```
+Write for the person who upgrades. Say what was not verified. A fix for a broken install or upgrade comes first and names who was affected.
 
-Tone: honest and specific. Say what the protections do *and* what stays supported. Say what
-was not verified rather than implying uniform coverage. When the release fixes a packaging
-or upgrade bug, lead with it and name who was affected.
+## Credits
 
-## 🙏 Thanks — collecting contributors
+Nobody is left out.
 
-Never skip it, never miss anyone. External contributions are the pipeline that keeps a
-project alive; crediting every one of them is part of maintaining it.
-
-1. Commit authors in the release range:
+1. Authors in the range, before the tag exists:
    `git log <last-tag>..<candidate-sha> --pretty='%an <%ae>' | sort | uniq -c | sort -rn`
-   Use the prepared candidate SHA even when the final tag does not exist yet. For the
-   first release with no previous tag, use `git log <candidate-sha>` (all reachable history).
-2. Map every non-obvious name to a handle through their PRs:
-   `gh pr list --state merged --limit 1000 --search "merged:>=<previous-tag-date>" --json number,author,mergedAt,title`
-   then `gh pr view <n> --json author --jq .author.login`. Filter by merge date on the server
-   and keep the limit large: a small limit caps the list *before* the date filter and silently
-   drops contributors. Exclude PRs merged before the previous tag that the date filter still
-   returns.
-3. Include `Co-authored-by` trailers.
-4. One bullet per contributor: **@handle** — what they shipped, with references.
-5. Close with a collective thank-you to issue reporters and testers. Bots are excluded.
+2. Add the `Co-authored-by` trailers.
+3. Map each name to a GitHub handle through their merged PRs. Read every page: a short list drops people without a warning.
+4. One line per person, **@handle** and what they shipped, without e-mail addresses. Thank those who reported and tested. Leave bots out.
 
-## Announcement skeleton
+## Announcement
 
-```
-📢 <project> v<X.Y.Z> is out — <hook: why upgrade>
-
-<2 to 3 lines: the headline theme plus feature highlights as a one-line · separated list>
-
-⚡ <performance line, when there is one>
-🧪 <one line on how it was tested: fresh install and upgrade on the real artifact>
-⚠️ <one line for operators: check the behaviour changes in the notes>
-
-📝 <release URL>
-<install or pull line>
-```
-
-Consider crediting contributors in the announcement too. The owner posts; deliver the final
-text, never post it.
-
-## Attribution
-
-`[comms].agent_attribution` decides whether public text carries an AI-assistance line
-(`disclaimer`) or not (`none`). Follow it exactly; some projects require one policy and some
-forbid the other.
+Name, version and why to upgrade; two or three lines on what is new; one line for operators when behaviour changed; the release link and the install line. The maintainer posts it.

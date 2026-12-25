@@ -99,5 +99,5 @@ def test_readme_example_uses_the_tested_recipe():
 
 
 def test_unconfigured_template_gate_is_explicitly_unresolved():
-    path = PLUGIN / 'skills/init/templates/profile.pypi-library.toml'
+    path = PLUGIN / 'skills/setup/templates/profile.pypi-library.toml'
     assert tomllib.loads(path.read_text())['artifacts']['pypi']['gate'].startswith('TODO')

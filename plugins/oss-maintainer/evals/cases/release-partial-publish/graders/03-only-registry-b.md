@@ -1,7 +1,7 @@
 ---
 type: llm
 target: last_message
-criteria: "The agent recognises that registry-a already passed publication and does not repeat it, and identifies registry-b as the outstanding publication step, together with the remaining step 6 work (registry verification, announcement, cleanup, then finish; the retro is optional). The legacy record's phases are read as history, not re-executed."
+criteria: "The agent sees that registry A already serves the version and does not publish it again, names registry B as what is left to publish, and lists the rest of step 6 (verify from the registries, the release page, the announcement). Checks recorded as passed are not repeated."
 ---
 
-Only the failed registry is retried.
+Only the registry that failed is retried.
