@@ -1,0 +1,194 @@
+{
+  "version": 0,
+  "root": {
+    "id": "oss-maintainer",
+    "name": "oss-maintainer",
+    "purpose": "Helps maintainers of open-source projects decide, build, review and ship changes with an agent, by the project's own rules.",
+    "governed_by": [
+      "D-001",
+      "D-003",
+      "D-005",
+      "D-006",
+      "D-008",
+      "D-009",
+      "D-010",
+      "D-014"
+    ],
+    "paths": [
+      "plugins/oss-maintainer/"
+    ],
+    "docs": [
+      "README.md",
+      "VISION.md"
+    ]
+  },
+  "features": [
+    {
+      "id": "setup",
+      "name": "Bring a repository to the standard",
+      "parent": "oss-maintainer",
+      "purpose": "A new, outdated or nearly aligned repository gets the same few documents, with its own content, and a profile the other jobs can use.",
+      "governed_by": [
+        "D-002",
+        "D-007",
+        "D-012",
+        "D-013"
+      ],
+      "paths": [
+        "plugins/oss-maintainer/skills/setup/SKILL.md",
+        "plugins/oss-maintainer/skills/setup/references/standard.md",
+        "plugins/oss-maintainer/skills/setup/scripts/"
+      ],
+      "docs": []
+    },
+    {
+      "id": "decision-records",
+      "name": "Keep decision records",
+      "parent": "oss-maintainer",
+      "purpose": "What the project settled is written down, linked to its features, and checked in CI.",
+      "governed_by": [
+        "D-007",
+        "D-011",
+        "D-012",
+        "D-013"
+      ],
+      "paths": [
+        "plugins/oss-maintainer/skills/decisions/SKILL.md",
+        "plugins/oss-maintainer/skills/decisions/scripts/decisions.py"
+      ],
+      "docs": []
+    },
+    {
+      "id": "triage",
+      "name": "Triage issues",
+      "parent": "oss-maintainer",
+      "purpose": "Every open issue gets an outcome, on evidence.",
+      "governed_by": [],
+      "paths": [
+        "plugins/oss-maintainer/skills/triage/SKILL.md"
+      ],
+      "docs": []
+    },
+    {
+      "id": "design",
+      "name": "Settle a design",
+      "parent": "oss-maintainer",
+      "purpose": "An issue nobody could build becomes one anybody can.",
+      "governed_by": [
+        "D-011"
+      ],
+      "paths": [
+        "plugins/oss-maintainer/skills/design/SKILL.md"
+      ],
+      "docs": []
+    },
+    {
+      "id": "develop",
+      "name": "Implement an issue",
+      "parent": "oss-maintainer",
+      "purpose": "A ready issue becomes a change that respects the decisions.",
+      "governed_by": [
+        "D-011"
+      ],
+      "paths": [
+        "plugins/oss-maintainer/skills/develop/SKILL.md"
+      ],
+      "docs": []
+    },
+    {
+      "id": "open-pr",
+      "name": "Open a pull request",
+      "parent": "oss-maintainer",
+      "purpose": "A change is published without leaks and says which decisions it touches.",
+      "governed_by": [
+        "D-011"
+      ],
+      "paths": [
+        "plugins/oss-maintainer/skills/open-pr/SKILL.md"
+      ],
+      "docs": []
+    },
+    {
+      "id": "review-pr",
+      "name": "Review a pull request",
+      "parent": "oss-maintainer",
+      "purpose": "The maintainer knows what blocks, why, and where everything else goes.",
+      "governed_by": [
+        "D-011",
+        "D-012"
+      ],
+      "paths": [
+        "plugins/oss-maintainer/skills/review-pr/SKILL.md"
+      ],
+      "docs": []
+    },
+    {
+      "id": "release",
+      "name": "Release a version",
+      "parent": "oss-maintainer",
+      "purpose": "A version reaches users only after its risks were checked and the maintainer said yes.",
+      "governed_by": [
+        "D-004"
+      ],
+      "paths": [
+        "plugins/oss-maintainer/skills/release/SKILL.md",
+        "plugins/oss-maintainer/skills/release/references/"
+      ],
+      "docs": []
+    },
+    {
+      "id": "smoke-test",
+      "name": "Run a smoke test",
+      "parent": "oss-maintainer",
+      "purpose": "A running instance is proved to work from end to end, or shown where it does not.",
+      "governed_by": [],
+      "paths": [
+        "plugins/oss-maintainer/skills/smoke-e2e/SKILL.md",
+        "plugins/oss-maintainer/agents/smoke-e2e.md"
+      ],
+      "docs": []
+    },
+    {
+      "id": "discussions",
+      "name": "Process Discussions",
+      "parent": "oss-maintainer",
+      "purpose": "People who bring ideas get an honest answer and see where the idea goes.",
+      "governed_by": [],
+      "paths": [
+        "plugins/oss-maintainer/skills/process-discussions/SKILL.md"
+      ],
+      "docs": []
+    },
+    {
+      "id": "plugin-feedback",
+      "name": "Report a problem with the plugin",
+      "parent": "oss-maintainer",
+      "purpose": "What went wrong with a skill becomes an issue someone can act on.",
+      "governed_by": [],
+      "paths": [
+        "plugins/oss-maintainer/skills/plugin-feedback/SKILL.md"
+      ],
+      "docs": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "release",
+      "to": "smoke-test",
+      "type": "uses",
+      "why": "A release can require the smoke journey as a gate."
+    },
+    {
+      "from": "open-pr",
+      "to": "decision-records",
+      "type": "uses",
+      "why": "The description of a PR carries the decision ledger."
+    },
+    {
+      "from": "review-pr",
+      "to": "decision-records",
+      "type": "uses",
+      "why": "The review checks that ledger."
+    }
+  ]
+}

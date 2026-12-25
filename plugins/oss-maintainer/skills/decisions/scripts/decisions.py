@@ -27,7 +27,7 @@ impact  for a decision id, lists the decisions that refine it (transitively) and
 Only links between files the team writes are checked. Whether the code follows a
 decision is a judgment, left to the person or agent reading it.
 
-Standard library only; Python 3.11+.
+Standard library only; Python 3.10+.
 """
 
 from __future__ import annotations
@@ -81,7 +81,18 @@ class Report:
         self.warnings.append(f"{where}: {message}")
 
 
+class Unreadable(Exception):
+    """A file that cannot be read as UTF-8 text: exit 2, nothing was checked."""
+
+
 # --- parsing -----------------------------------------------------------------
+
+
+def read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise Unreadable(f"{path}: {exc}") from exc
 
 
 def _scalar(text: str) -> str:
@@ -160,7 +171,7 @@ def load_decisions(directory: Path, report: Report) -> dict[str, Decision]:
         if not match:
             report.error(where, "file name must be D-NNN-slug.md (lowercase slug)")
             continue
-        raw = path.read_text(encoding="utf-8")
+        raw = read_text(path)
         data, body, problem = parse_front_matter(raw)
         if problem:
             report.error(where, problem)
@@ -201,26 +212,69 @@ def load_features(path: Path, report: Report) -> dict | None:
     if not path.exists():
         return None
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(read_text(path))
     except json.JSONDecodeError as exc:
         report.error(path.name, f"not valid JSON: {exc}")
         return None
     if not isinstance(data, dict):
         report.error(path.name, "top level must be an object")
         return None
-    return data
+    return well_formed(data, path.name, report)
+
+
+def well_formed(data: dict, where: str, report: Report) -> dict:
+    """The map with every malformed value reported and left out, so nothing after it can crash."""
+
+    def strings(owner: str, node: dict, key: str) -> None:
+        value = node.get(key)
+        if value is None:
+            node[key] = []
+        elif not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+            report.error(where, f"{owner}: {key} must be a list of strings")
+            node[key] = []
+
+    def node(value, owner: str) -> dict | None:
+        if not isinstance(value, dict):
+            report.error(where, f"{owner} must be an object")
+            return None
+        node_id = value.get("id")
+        if not isinstance(node_id, str) or not node_id:
+            report.error(where, f"{owner} has no id")
+            return None
+        clean = dict(value)
+        for key in ("governed_by", "paths", "docs"):
+            strings(node_id, clean, key)
+        if clean.get("parent") is not None and not isinstance(clean["parent"], str):
+            report.error(where, f"{node_id}: parent must be a feature id")
+            clean["parent"] = None
+        return clean
+
+    def items(key: str) -> list:
+        value = data.get(key)
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            report.error(where, f"{key} must be a list")
+            return []
+        return value
+
+    root = None if data.get("root") is None else node(data["root"], "root")
+    features = [node(item, f"features[{i}]") for i, item in enumerate(items("features"))]
+    edges = []
+    for i, edge in enumerate(items("edges")):
+        if isinstance(edge, dict):
+            edges.append(edge)
+        else:
+            report.error(where, f"edges[{i}] must be an object")
+    return {**data, "root": root, "features": [f for f in features if f], "edges": edges}
 
 
 def feature_nodes(features: dict | None) -> list[dict]:
     """The root (when present) followed by every feature."""
     if not features:
         return []
-    nodes = []
-    root = features.get("root")
-    if isinstance(root, dict):
-        nodes.append(root)
-    nodes.extend(f for f in features.get("features", []) if isinstance(f, dict))
-    return nodes
+    root = features["root"]
+    return ([root] if root else []) + features["features"]
 
 
 # --- check -------------------------------------------------------------------
@@ -293,6 +347,21 @@ def check_body(decisions: dict[str, Decision], directory: Path, report: Report) 
                 report.warn(where, f"mentions {mention} without a link to its file")
 
 
+def parent_cycles(nodes: list[dict]) -> list[list[str]]:
+    """Each loop in the parent links once, as the ids that form it."""
+    parents = {n["id"]: n.get("parent") for n in nodes}
+    cycles, done = [], set()
+    for start in parents:
+        path, current = [], start
+        while current in parents and current not in done and current not in path:
+            path.append(current)
+            current = parents[current]
+        if current in path:
+            cycles.append([*path[path.index(current) :], current])
+        done.update(path)
+    return cycles
+
+
 def check_features(
     features: dict | None, decisions: dict[str, Decision], root: Path, path: Path, report: Report
 ) -> None:
@@ -302,21 +371,15 @@ def check_features(
     nodes = feature_nodes(features)
     ids: set[str] = set()
     for node in nodes:
-        node_id = node.get("id")
-        if not isinstance(node_id, str) or not node_id:
-            report.error(where, "a feature has no id")
-            continue
+        node_id = node["id"]
         if node_id in ids:
             report.error(where, f"duplicate feature id {node_id}")
         ids.add(node_id)
-    root_node = features.get("root") if isinstance(features.get("root"), dict) else None
+    for cycle in parent_cycles(nodes):
+        report.error(where, f"parent cycle: {' -> '.join(cycle)}")
     for node in nodes:
-        node_id = node.get("id", "?")
-        governed = node.get("governed_by", [])
-        if not isinstance(governed, list):
-            report.error(where, f"{node_id}: governed_by must be a list")
-            governed = []
-        for target in governed:
+        node_id = node["id"]
+        for target in node["governed_by"]:
             if target not in decisions:
                 report.error(where, f"{node_id}: governed_by {target}, which does not exist")
             elif decisions[target].status == "superseded":
@@ -325,19 +388,19 @@ def check_features(
                     f"{node_id}: governed_by {target}, which is superseded; point at its replacement",
                 )
         parent = node.get("parent")
-        if node is not root_node and parent is not None and parent not in ids:
+        if node is not features["root"] and parent is not None and parent not in ids:
             report.error(where, f"{node_id}: parent {parent} does not exist")
-        for item in node.get("paths", []) or []:
+        for item in node["paths"]:
             if not any(ch in item for ch in "*?[") and not (root / item).exists():
                 report.warn(where, f"{node_id}: path {item} does not exist")
-        for item in node.get("docs", []) or []:
+        for item in node["docs"]:
             if not (root / item).exists():
                 report.warn(where, f"{node_id}: doc {item} does not exist")
-    for edge in features.get("edges", []) or []:
+    for edge in features["edges"]:
         for end in ("from", "to"):
-            if edge.get(end) not in ids:
+            if not isinstance(edge.get(end), str) or edge[end] not in ids:
                 report.error(where, f"edge {edge.get('from')} -> {edge.get('to')}: {end} does not exist")
-    governing = {t for n in nodes for t in n.get("governed_by", []) or []}
+    governing = {t for n in nodes for t in n["governed_by"]}
     for decision in decisions.values():
         if decision.status == "active" and decision.id not in governing:
             report.warn(
@@ -451,9 +514,7 @@ def run_check(args, root: Path, directory: Path, features_path: Path) -> int:
     elif args.amends:
         report.warn("--amends", "has no effect without --base")
     index_path = directory / INDEX_NAME
-    if index_path.exists() and index_path.read_text(encoding="utf-8") != render_index(
-        decisions, features
-    ):
+    if index_path.exists() and read_text(index_path) != render_index(decisions):
         report.error(INDEX_NAME, "stale; run `decisions.py index`")
     result = {
         "decisions": len(decisions),
@@ -492,57 +553,40 @@ def reverse_links(decisions: dict[str, Decision], key: str) -> dict[str, list[st
 def governed_features(features: dict | None) -> dict[str, list[str]]:
     result: dict[str, list[str]] = {}
     for node in feature_nodes(features):
-        for target in node.get("governed_by", []) or []:
-            result.setdefault(target, []).append(node.get("id", "?"))
+        for target in node["governed_by"]:
+            result.setdefault(target, []).append(node["id"])
     return result
 
 
-def _links(ids: list[str], decisions: dict[str, Decision]) -> str:
-    out = []
-    for target in sorted(ids, key=lambda i: decisions[i].number if i in decisions else -1):
-        out.append(f"[{target}]({decisions[target].path.name})" if target in decisions else target)
-    return ", ".join(out)
-
-
-def render_index(decisions: dict[str, Decision], features: dict | None) -> str:
-    refined_by = reverse_links(decisions, "refines")
-    superseded_by = reverse_links(decisions, "supersedes")
-    governs = governed_features(features)
+def render_index(decisions: dict[str, Decision]) -> str:
+    """Short on purpose: agents load it in every session. `impact` gives the full graph."""
     ordered = sorted(decisions.values(), key=lambda d: d.number)
-    lines = [
-        "# Decision index",
-        "",
-        INDEX_MARKER,
-        "",
-        "| Decision | Status | Refines | Refined by | Superseded by | Governs |",
-        "|---|---|---|---|---|---|",
-    ]
-    for d in ordered:
-        title = d.title.replace("|", "\\|")
-        lines.append(
-            f"| [{d.id}]({d.path.name}): {title} | {d.status} | "
-            f"{_links(d.refines, decisions)} | {_links(refined_by.get(d.id, []), decisions)} | "
-            f"{_links(superseded_by.get(d.id, []), decisions)} | "
-            f"{', '.join(f'`{f}`' for f in governs.get(d.id, []))} |"
-        )
+    superseded_by = reverse_links(decisions, "supersedes")
+    lines = ["# Decision index", "", INDEX_MARKER, ""]
+    lines += [f"- [{d.id}]({d.path.name}): {d.title}" for d in ordered if d.status != "superseded"]
+    old = [d for d in ordered if d.status == "superseded"]
+    if old:
+        lines += ["", "Superseded, kept for their history:", ""]
+        for d in old:
+            by = ", ".join(superseded_by.get(d.id, [])) or "none"
+            lines.append(f"- [{d.id}]({d.path.name}), replaced by {by}")
     return "\n".join(lines) + "\n"
 
 
 def run_index(args, root: Path, directory: Path, features_path: Path) -> int:
     report = Report()
     decisions = load_decisions(directory, report)
-    features = load_features(features_path, report)
     if report.errors:
         for line in report.errors:
             print(f"ERROR {line}", file=sys.stderr)
         return 2
-    content = render_index(decisions, features)
+    content = render_index(decisions)
     target = directory / INDEX_NAME
     if args.stdout:
         sys.stdout.write(content)
         return 0
     if args.check:
-        current = target.read_text(encoding="utf-8") if target.exists() else None
+        current = read_text(target) if target.exists() else None
         if current != content:
             print(f"{target.relative_to(root)} is stale; run `decisions.py index`")
             return 1
@@ -564,8 +608,9 @@ def descendants(features: dict | None, feature_id: str) -> list[str]:
     out, stack = [], list(children.get(feature_id, []))
     while stack:
         current = stack.pop(0)
-        out.append(current)
-        stack.extend(children.get(current, []))
+        if current not in out:
+            out.append(current)
+            stack.extend(children.get(current, []))
     return out
 
 
@@ -612,10 +657,10 @@ def decision_impact(decision_id: str, decisions: dict[str, Decision], features: 
 def feature_impact(feature_id: str, decisions: dict[str, Decision], features: dict | None) -> dict:
     by_id = {n.get("id"): n for n in feature_nodes(features)}
     node = by_id[feature_id]
-    own = list(node.get("governed_by", []) or [])
+    own = list(node["governed_by"])
     inherited = []
     for ancestor in ancestors(features, feature_id):
-        for target in by_id.get(ancestor, {}).get("governed_by", []) or []:
+        for target in by_id.get(ancestor, {}).get("governed_by", []):
             if target not in own and target not in [i for i, _ in inherited]:
                 inherited.append((target, ancestor))
     return {
@@ -632,6 +677,8 @@ def run_impact(args, root: Path, directory: Path, features_path: Path) -> int:
     report = Report()
     decisions = load_decisions(directory, report)
     features = load_features(features_path, report)
+    for line in report.errors:
+        print(f"ERROR {line}", file=sys.stderr)
     feature_ids = {n.get("id") for n in feature_nodes(features)}
     results, unknown = [], []
     for target in args.ids:
@@ -703,7 +750,11 @@ def main(argv: list[str]) -> int:
     directory = root / args.dir
     features_path = root / args.features
     handlers = {"check": run_check, "index": run_index, "impact": run_impact}
-    return handlers[args.command](args, root, directory, features_path)
+    try:
+        return handlers[args.command](args, root, directory, features_path)
+    except Unreadable as exc:
+        print(f"cannot read {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

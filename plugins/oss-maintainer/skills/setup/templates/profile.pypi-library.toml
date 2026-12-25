@@ -1,0 +1,69 @@
+# .maintainer/profile.toml — profile for the oss-maintainer plugin (schema v1)
+# Every path is relative to the repository root. Values marked TODO block the capability
+# that needs them; values starting with "CONFIRM:" are detected proposals awaiting confirmation.
+schema_version = 1
+
+[project]
+name = "TODO project name"
+repo = "TODO owner/name"
+artifact = "pypi-library"
+
+[commands.validator]
+run = "TODO e.g. uv run pytest -q && ruff check ."
+cwd = "."
+timeout = "15m"
+
+[contributing]
+conventions = "CONTRIBUTING.md"
+
+[release]
+changelog = "CHANGELOG.md"
+version_files = ["pyproject.toml"]
+lock_command = "uv sync"
+distribution_trigger = "TODO the first action that can start public distribution; for a tag-push pipeline this is the command that pushes the tag"
+publish_workflow = "TODO .github/workflows/publish.yml"
+consumer_surfaces = ["public exports"]      # what a breaking change can break: add cli flags, mcp tools, config keys
+
+[release.gates]
+mandatory = ["validator", "package-gate", "owner-checks", "notes-approved"]   # what each means: release/runbook.md
+optional = ["security-alerts"]
+not_gates = []                              # checks that produce signal but never block, e.g. ["mypy"]
+merge_own_prs = "ask-once-per-session"
+
+[artifacts.pypi]
+package = "TODO distribution name on PyPI"
+# Configure the module name and use the clean-room recipe in the PyPI archetype reference:
+# resolve an absolute wheel path, run outside the checkout, and use python -I.
+gate = "TODO configure the PyPI clean-room gate for this package's module and surfaces"
+surfaces = ["library"]                      # library | cli | mcp
+# extras are read from [project.optional-dependencies] in pyproject.toml; set
+# extras = [...] only when that metadata is not static PEP 621 (Poetry, dynamic setup.py).
+extras_skip = {}                            # extra = "reason", for extras this machine cannot install
+identity = "sha256"
+
+[labels]
+needs_triage = "needs-triage"
+needs_design = "needs-design"
+needs_vision = "needs-vision"
+awaiting_demand = "awaiting-demand"
+ready = "ready"
+released = "released"
+bug = "bug"
+low_risk = "low-risk"
+needs_judgment = "needs-judgment"
+breaks_decision = "breaks-decision"
+
+[triage]
+preset = "maturity-ladder"
+assignable = ["close", "needs-design", "ready"]
+extra_states = {}
+rules = ".maintainer/triage.md"
+batch_approval = "one-at-a-time"
+
+[review]
+reviewers = []
+
+[comms]
+owner_language = "en"
+public_language = "en"
+agent_attribution = "none"

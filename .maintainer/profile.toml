@@ -1,0 +1,44 @@
+# Schema: plugins/oss-maintainer/skills/setup/references/profile-schema.md
+schema_version = 1
+
+[project]
+name = "oss-maintainer"
+repo = "lfnovo/oss-maintainer"
+artifact = "custom"                       # a plugin served from the default branch
+
+[commands.validator]
+run = "python3 -m pytest -q"
+timeout = "5m"
+
+[commands.versions]
+run = "python3 scripts/bump.py --check"
+timeout = "1m"
+
+[release]
+process_doc = ".maintainer/release/runbook.md"
+changelog = "CHANGELOG.md"
+version_files = [
+  "plugins/oss-maintainer/.claude-plugin/plugin.json",
+  "plugins/oss-maintainer/.codex-plugin/plugin.json",
+  ".claude-plugin/marketplace.json",
+  ".agents/plugins/marketplace.json",
+]
+distribution_trigger = "CONFIRM: merging a PR into main that changes the plugin version"
+consumer_surfaces = ["skill names", "profile fields", "script options, output and exit codes", "shared text"]
+
+[release.gates]
+mandatory = ["validator", "versions", "notes-approved"]
+optional = ["security-alerts"]
+
+[labels]
+ready = "ready"
+bug = "bug"
+
+[standard.skip]
+"plugins/oss-maintainer/evals/fixtures/*" = "files of the fake repositories used in tests"
+"plugins/oss-maintainer/skills/setup/templates/*" = "files for other repositories: the product, not guides"
+
+[comms]
+owner_language = "pt-BR"
+public_language = "en"
+agent_attribution = "disclaimer"

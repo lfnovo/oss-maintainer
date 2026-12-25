@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-25
+
+After updating, run `setup` in each repository: it shows what the new version changes there.
+
+### Added
+- **The standard**: a short set of files, each with one job (`AGENTS.md`, `ARCHITECTURE.md`,
+  `CONTRIBUTING.md`, `REVIEW.md`, `decisions/`, `docs/`, `.maintainer/`). `setup` compares a
+  repository with it, in any state, interviews the maintainer briefly and delivers the
+  difference in PRs. Text shared by all repositories is marked and kept current; the rest is
+  never touched. `[standard.skip]` in the profile records what a project leaves out and why.
+- `check_standard.py` makes that comparison and can run in CI.
+- `develop`, `open-pr` and `review-pr` read the repository's `REVIEW.md`.
+- `[upstreams]` accepts `owner/name`, not only a local path.
+- This repository follows its own standard, with 14 decision records.
+
+### Changed
+- **Breaking:** `init` is now `setup`. Claude Code already has an `/init` that writes a
+  `CLAUDE.md`.
+- Every skill was rewritten to say the outcome and the guardrails instead of the procedure;
+  the text an agent can load is less than half of what it was.
+- `decisions/INDEX.md` is a short list. Run `decisions.py index` once, or its `--check` fails.
+- The coverage table, the evidence and the GO of a release live in its PR, or in a draft
+  release when the project commits directly.
+
+### Removed
+- **Breaking:** the local run records in `.maintainer/state/`, `run_record.py` and the smoke
+  report field `[smoke].report_path` (#49). Before deleting the folder, `setup` looks for
+  anything still useful in it.
+- **Breaking:** `.maintainer/profile.local.toml`. Move what is still needed to `profile.toml`;
+  the validator warns while the file exists.
+- `[project].commands_doc`, the maintenance log, `migrate_instructions.py` and
+  `docs/profile-reference.md`, replaced by the standard and by `profile-schema.md`.
+- `PRINCIPLES.md`: its rules are decision records now, and the rest is in `VISION.md`.
+
+### Fixed
+- `decisions.py impact` no longer hangs when a feature map has a cycle, and `check` reports it.
+- `decisions.py check` reports a malformed feature map, or a file it cannot read, instead of
+  stopping with a traceback.
+
 ## [0.8.0] - 2026-12-22
 
 ### Added

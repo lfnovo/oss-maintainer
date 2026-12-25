@@ -1,7 +1,6 @@
 """Offline multi-page GraphQL fixtures and CLI-recipe regression checks."""
 import importlib.util
 import json
-import shutil
 import subprocess
 
 import pytest
@@ -90,14 +89,3 @@ def test_graphql_errors_do_not_count_as_complete_data(monkeypatch):
     monkeypatch.setattr(reader.subprocess, 'run', run)
     with pytest.raises(reader.ReadError, match='denied'):
         reader.graphql(reader.QUEUE, {'name': 'repo'})
-
-
-def test_precedent_search_recipe_has_no_invalid_all_state():
-    paths = (PLUGIN / 'skills').rglob('*.md')
-    recipes = [line for path in paths for line in path.read_text().splitlines() if 'gh search issues ' in line]
-    assert recipes
-    assert all('--state all' not in line for line in recipes)
-    if shutil.which('gh'):
-        help_result = subprocess.run(['gh', 'search', 'issues', '--help'], capture_output=True, text=True)
-        assert help_result.returncode == 0
-        assert '{open|closed}' in help_result.stdout

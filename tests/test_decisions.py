@@ -184,8 +184,8 @@ def test_index_generate_and_stale(clean: Path) -> None:
     code, out = run(clean, "index")
     assert code == 0, out
     text = (clean / "decisions" / "INDEX.md").read_text()
-    assert "[D-002](D-002-errors.md): Clear errors | active | [D-001](D-001-parity.md)" in text
-    assert "`chat`" in text
+    assert "\n- [D-002](D-002-errors.md): Clear errors\n" in text
+    assert "Superseded" not in text
     assert run(clean, "index", "--check")[0] == 0
     assert check(clean)[0] == 0
     decision_file = clean / "decisions" / "D-002-errors.md"
@@ -328,3 +328,79 @@ def test_unreadable_base_and_amends_without_base(clean: Path) -> None:
     code, result = check(clean, "--amends", "D-002")
     assert code == 0, result
     assert any("has no effect without --base" in w for w in result["warnings"])
+
+
+def test_index_lists_superseded_decisions_apart(tmp_path: Path) -> None:
+    root = write_repo(
+        tmp_path,
+        [
+            decision(1, "old", "Old rule", status="superseded"),
+            decision(2, "new", "New rule", supersedes=["D-001"]),
+        ],
+    )
+    assert run(root, "index")[0] == 0
+    active, old = (root / "decisions" / "INDEX.md").read_text().split("Superseded")
+    assert "New rule" in active and "D-001" not in active
+    assert "- [D-001](D-001-old.md), replaced by D-002" in old
+
+
+@pytest.mark.parametrize("loop", [["a", "a"], ["a", "b", "a"], ["a", "b", "c", "b"]])
+def test_parent_cycle_is_an_error_and_impact_ends(tmp_path: Path, loop: list[str]) -> None:
+    children = [
+        {"id": child, "parent": parent, "governed_by": ["D-001"] if child == "a" else []}
+        for child, parent in zip(loop, loop[1:])
+    ]
+    root = write_repo(tmp_path, [decision(1, "parity", "Parity")], base_features([], children))
+    code, result = check(root)
+    assert code == 1
+    assert len([e for e in result["errors"] if "parent cycle" in e]) == 1
+    for target in ("D-001", "a"):
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "impact", target, "--root", str(root)],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        assert proc.returncode == 0
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"features": 5},
+        {"features": [5]},
+        {"features": [{"name": "no id"}]},
+        {"features": [{"id": ["x"]}]},
+        {"root": "product"},
+        {"edges": 5},
+        {"edges": ["a"]},
+        {"edges": [{"from": ["a"], "to": "product"}]},
+        {"root": {"id": "product", "governed_by": [["x"]]}},
+        {"root": {"id": "product", "governed_by": "D-001"}},
+        {"root": {"id": "product", "paths": [1]}},
+        {"root": {"id": "product", "docs": {"a": 1}}},
+        {"features": [{"id": "chat", "parent": ["product"]}]},
+    ],
+)
+def test_malformed_feature_map_is_reported_without_a_traceback(tmp_path: Path, change: dict) -> None:
+    root = write_repo(
+        tmp_path, [decision(1, "parity", "Parity")], {**base_features(["D-001"]), **change}
+    )
+    code, result = check(root)
+    assert code == 1
+    assert any(e.startswith("features.json: ") for e in result["errors"])
+    assert "Traceback" not in run(root, "impact", "D-001")[1]
+
+
+def test_empty_values_in_the_feature_map_are_fine(tmp_path: Path) -> None:
+    features = {"root": {"id": "product", "governed_by": ["D-001"], "paths": None, "docs": None}, "features": None}
+    root = write_repo(tmp_path, [decision(1, "parity", "Parity")], features)
+    assert check(root) == (0, {"decisions": 1, "active": 1, "features": 1, "errors": [], "warnings": []})
+
+
+@pytest.mark.parametrize("name", ["features.json", "decisions/D-001-parity.md", "decisions/INDEX.md"])
+def test_file_that_is_not_utf8_exits_2(clean: Path, name: str) -> None:
+    (clean / name).write_bytes(b"\xff\xfe\x00")
+    code, out = run(clean, "check")
+    assert code == 2, out
+    assert "cannot read" in out and "Traceback" not in out

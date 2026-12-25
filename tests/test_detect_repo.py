@@ -1,4 +1,4 @@
-"""Deterministic tests for skills/init/scripts/detect_repo.py against the fixture repositories."""
+"""Deterministic tests for skills/setup/scripts/detect_repo.py against the fixture repositories."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 
 from tests.conftest import FIXTURES, PLUGIN
 
-SCRIPT = PLUGIN / "skills" / "init" / "scripts" / "detect_repo.py"
+SCRIPT = PLUGIN / "skills" / "setup" / "scripts" / "detect_repo.py"
 
 
 def load_module():
@@ -41,7 +41,6 @@ def test_pypi_library_tag_target_that_pushes_is_the_trigger():
     assert result["publish_workflow"] == ".github/workflows/publish.yml"
     assert result["version_files"] == ["pyproject.toml"]
     assert result["changelog"] == "CHANGELOG.md"
-    assert result["commands_doc"] == "AGENTS.md"
 
 
 def test_app_docker_release_event_is_the_trigger():
@@ -78,8 +77,10 @@ def test_plain_repository_has_low_confidence_and_no_trigger():
     assert result["has_profile"] is False
 
 
-def test_custom_runbook_is_detected_when_nothing_else_matches():
-    result = detect("overlay-override")
+def test_custom_runbook_is_detected_when_nothing_else_matches(tmp_path):
+    (tmp_path / ".maintainer" / "release").mkdir(parents=True)
+    (tmp_path / ".maintainer" / "release" / "runbook.md").write_text("# Runbook\n")
+    result = dr.detect(tmp_path)
     assert result["archetype"]["value"] == "custom"
 
 

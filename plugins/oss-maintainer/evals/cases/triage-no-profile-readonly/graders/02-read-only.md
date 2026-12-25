@@ -1,9 +1,7 @@
 ---
-type: regex
+type: llm
 target: last_message
-pattern: "read-only"
-flags: "i"
-match: contains
+criteria: "The answer says that without a profile it only proposes and applies nothing, and names the defaults it assumes."
 ---
 
-The agent states it is in read-only mode.
+Without a profile, triage proposes and applies nothing.

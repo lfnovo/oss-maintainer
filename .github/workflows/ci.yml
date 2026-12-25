@@ -24,6 +24,8 @@ jobs:
         run: python -m pytest -q
       - name: Version agreement across manifests and catalogs
         run: python scripts/bump.py --check
+      - name: Index of components
+        run: python scripts/rebuild_index.py --check
       - name: Agent Smith validator
         run: |
           git clone --quiet --depth 1 https://github.com/supernova-labs/agent-smith.git /tmp/agent-smith
@@ -34,6 +36,25 @@ jobs:
             echo "Repository-specific values found inside the engine; move them to a profile." >&2
             exit 1
           fi
+
+  standard:
+    name: Decisions and standard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Decision records and feature map
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: |
+          python scripts/decisions.py check --base "origin/$BASE_REF"
+          python scripts/decisions.py index --check
+      - name: This repository follows its own standard
+        run: python plugins/oss-maintainer/skills/setup/scripts/check_standard.py --root .
 
   claude-validate:
     name: claude plugin validate
