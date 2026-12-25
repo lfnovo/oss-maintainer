@@ -196,6 +196,8 @@ class Check:
                 self.add("cubic.yaml", "missing", "Cubic reviews here and does not find REVIEW.md by itself")
         elif "REVIEW.md" not in read(self.root / path):
             self.add("cubic.yaml", "outdated", "does not point to REVIEW.md")
+        elif re.search(r"^\s*-\s*['\"]?CHANGELOG\.md\b", read(self.root / path), re.M):
+            self.add("cubic.yaml", "outdated", "ignores CHANGELOG.md, which REVIEW.md asks reviewers to check")
         else:
             self.add("cubic.yaml", "ok")
 
