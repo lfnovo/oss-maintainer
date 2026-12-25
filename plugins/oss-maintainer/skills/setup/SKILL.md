@@ -43,7 +43,7 @@ With nobody to answer, deliver the table and the drafts, and leave `TODO` and `C
 - For a missing file, start from `templates/standard/`. Outside the shared text, write for this repository: the riskiest things in it, not a generic list. An empty section is better removed.
 - A guide in a subfolder or a `CLAUDE.md` is dissolved the same way: into the root files, into a comment beside the code, or into nothing.
 - `python3 scripts/check_standard.py --root <repo> --write` updates the shared text and the copy of `decisions.py`, and nothing else.
-- **Decisions.** With none recorded, propose the adoption in `../decisions/references/adoption.md` as its own step.
+- **Decisions.** With none recorded, propose the adoption in `../decisions/references/adoption.md` as its own step. Records kept elsewhere or in another format, such as ADRs, are its first source.
 - **Profile.** Start from the closest `templates/profile.*.toml` and the other templates, only for the jobs in use (`references/profile-schema.md`, `references/detection.md`). Refer to the project's own commands; never copy what they do.
 - **CI** runs `scripts/decisions.py check --base`, `scripts/decisions.py index --check`, and whatever a rule asked for that a machine can check.
 
