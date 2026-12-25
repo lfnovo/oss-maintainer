@@ -1,6 +1,6 @@
 {
   "name": "oss-maintainer",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Maintenance workflows for open-source maintainers around decision records: triage, design, development, PRs with a decision ledger, review, release behind human gates, Discussions facilitation and a smoke gate, driven by a per-repository .maintainer/ profile.",
   "skills": "./skills/"
 }

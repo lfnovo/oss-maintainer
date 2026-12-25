@@ -9,7 +9,7 @@
     "skills": "plugins/oss-maintainer/skills",
     "index": ".agent-smith/index.json"
   },
-  "lastUpdated": "2026-12-25T20:00:03Z",
+  "lastUpdated": "2026-12-25T21:08:44Z",
   "components": [
     {
       "id": "skill:decisions",

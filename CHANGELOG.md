@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-25
+
+Repositories that hold a copy of `decisions.py` get this version with `setup`, or with
+`check_standard.py --write`.
+
+### Fixed
+- `decisions.py impact` exits 1 when the records or the feature map have errors. It printed
+  them and exited 0 (#51).
+- `decisions.py check --base` reports a feature map that existed at the base and was removed.
+  A repository that never had one still passes (#51).
+- `decisions.py check --base` accepts superseding a decision whose status is quoted (#51).
+- `decisions.py index` and `impact` say that the decisions folder does not exist and exit 2,
+  instead of a traceback or "unknown id" (#51).
+- The help of `decisions.py` points to the `README.md` of the decisions folder, which a copy
+  has beside it, and says what each exit code means (#51).
+
 ## [0.9.0] - 2026-12-25
 
 After updating, run `setup` in each repository: it shows what the new version changes there.
