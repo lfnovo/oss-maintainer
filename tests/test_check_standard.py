@@ -165,6 +165,7 @@ def test_outside_git_and_binary_files_exit_2(tmp_path: Path, standard: Path) -> 
         ("REVIEW.md", "# Review\n\nTODO\n", "REVIEW.md", "review"),
         ("AGENTS.md", "# X\n", "AGENTS.md@ARCHITECTURE.md", "missing"),
         ("cubic.yaml", "version: 1\n", "cubic.yaml", "outdated"),
+        ("cubic.yaml", "# REVIEW.md\nfiles:\n  - 'CHANGELOG.md'\n", "cubic.yaml", "outdated"),
         (".github/pull_request_template.md", "## What\n", "PR template", "outdated"),
         (".github/workflows/ci.yml", "run: pytest\n", "CI: decisions.py check", "missing"),
         (".gitignore", ".maintainer/state/\n", ".gitignore: .maintainer/state", "extra"),

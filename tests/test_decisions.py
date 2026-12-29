@@ -31,7 +31,8 @@ def decision(
     if supersedes:
         lines.append("supersedes:")
         lines.extend(f"  - {s}" for s in supersedes)
-    lines += ["---", "", f"# {did}: {title}", "", "## Decision", body or "A rule.", ""]
+    lines += ["---", "", f"# {did}: {title}", "", "## Context", "A problem.", ""]
+    lines += ["## Decision", body or "A rule.", ""]
     return f"{did}-{slug}.md", "\n".join(lines)
 
 
@@ -367,7 +368,7 @@ def test_parent_cycle_is_an_error_and_impact_ends(tmp_path: Path, loop: list[str
             text=True,
             timeout=20,
         )
-        assert proc.returncode == 0
+        assert proc.returncode == 1  # it answers, and says the map is broken
 
 
 @pytest.mark.parametrize(
@@ -422,6 +423,52 @@ def test_impact_fails_when_the_records_have_errors(clean: Path) -> None:
     assert "D-002 (active)" in out  # what could be read is still shown
 
 
+def test_impact_fails_when_the_links_are_broken(clean: Path) -> None:
+    write_repo(clean, [], base_features(["D-001", "D-099"]))
+    code, out = run(clean, "impact", "D-002")
+    assert code == 1
+    assert "ERROR" in out and "D-099" in out
+    assert "D-002 (active)" in out
+
+
+@pytest.mark.parametrize("section", ["Context", "Decision"])
+def test_a_record_needs_its_problem_and_its_rule(tmp_path: Path, section: str) -> None:
+    name, text = decision(1, "a", "A")
+    root = write_repo(tmp_path, [(name, text)], base_features(["D-001"]))
+    assert check(root)[0] == 0
+    (root / "decisions" / name).write_text(text.replace(f"## {section}", "### Notes"))
+    code, result = check(root)
+    assert code == 1 and any(f"'## {section}'" in line for line in result["errors"])
+
+
+@pytest.mark.parametrize(
+    ("path", "found"),
+    [
+        ("src/app/**", True),
+        ("src/app/*.py", True),
+        ("src/app/[id]/page.tsx", True),
+        ("src/app/[id]/**", True),
+        ("src/*/[id]/*.tsx", True),
+        ("src/nope/**", False),
+        ("src/app/*.go", False),
+        ("src/app/[no]/*", False),
+        ("/etc/*", False),
+        ("", True),
+    ],
+)
+def test_a_path_that_finds_nothing_is_a_warning(tmp_path: Path, path: str, found: bool) -> None:
+    features = base_features(["D-001"])
+    features["root"]["paths"] = [path]
+    root = write_repo(tmp_path, [decision(1, "a", "A")], features)
+    folder = root / "src" / "app" / "[id]"
+    folder.mkdir(parents=True)
+    (folder / "page.tsx").touch()
+    (folder.parent / "main.py").touch()
+    code, result = check(root)
+    assert code == 0
+    assert any("does not exist" in line for line in result["warnings"]) is not found
+
+
 @pytest.mark.parametrize("quote", ['"', "'"])
 @pytest.mark.parametrize("keeps_quotes", [True, False])
 def test_quoted_status_can_be_superseded(tmp_path: Path, quote: str, keeps_quotes: bool) -> None:
@@ -451,6 +498,33 @@ def test_missing_folder_exits_2(clean: Path, command: list[str]) -> None:
     assert "no decisions directory" in out and "Traceback" not in out
 
 
+def test_a_superseded_record_is_kept_too(tmp_path: Path) -> None:
+    write_repo(
+        tmp_path,
+        [
+            decision(1, "old", "Old", status="superseded"),
+            decision(2, "new", "New", supersedes=["D-001"]),
+        ],
+        base_features(["D-002"]),
+    )
+    commit_all(tmp_path)
+    assert check(tmp_path, "--base", "HEAD")[0] == 0
+    (tmp_path / "decisions" / "D-001-old.md").unlink()
+    name, text = decision(1, "another", "Another", status="superseded")
+    (tmp_path / "decisions" / name).write_text(text, encoding="utf-8")
+    code, result = check(tmp_path, "--base", "HEAD")
+    assert code == 1
+    assert any(e.startswith("D-001-old.md: existed at HEAD") for e in result["errors"])
+
+
+def test_impact_reports_a_record_without_its_rule(tmp_path: Path) -> None:
+    name, text = decision(1, "one", "One")
+    write_repo(tmp_path, [(name, text.split("## Decision")[0])], base_features(["D-001"]))
+    code, out = run(tmp_path, "impact", "D-001")
+    assert code == 1
+    assert "ERROR D-001-one.md" in out
+
+
 def test_removed_feature_map_is_an_error_against_base(clean: Path) -> None:
     commit_all(clean)
     (clean / "features.json").unlink()
@@ -464,6 +538,7 @@ def test_a_repository_without_a_feature_map_passes(tmp_path: Path) -> None:
     commit_all(root)
     code, result = check(root, "--base", "HEAD")
     assert code == 0, result
+    assert any("no feature map" in w for w in result["warnings"])
 
 
 def test_the_script_points_only_to_files_a_copy_has() -> None:

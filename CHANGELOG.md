@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-25
+
+What the review of podcast-creator found in the files that `setup` copies (#54). Repositories
+that hold a copy of `decisions.py` or the Cubic template get the new version with `setup`.
+
+### Fixed
+- `decisions.py check` warns when a glob in the feature map finds nothing, such as `nope/**`.
+  `[` in a path is literal, so folders named `[id]` work.
+- `decisions.py check` reports a record without its Context or Decision section as an error.
+- `decisions.py impact` reports broken links between records and features, and records without
+  their Context or Decision, and exits 1.
+- `decisions.py check --base` keeps superseded records too: removing one, or giving its number
+  to another decision, is an error. Without a feature map, `check` still passes and says so.
+- The Cubic template no longer ignores `CHANGELOG.md`, which `REVIEW.md` asks reviewers to
+  check. `check_standard.py` marks a configuration that still ignores it as outdated.
+- `decisions.py` passes a type check, so a repository that runs `mypy .` in CI can hold the copy.
+
 ## [0.9.2] - 2026-12-25
 
 What the first real `setup`, on Content Core, left for the maintainer to notice.
